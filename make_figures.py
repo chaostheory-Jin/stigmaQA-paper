@@ -101,11 +101,12 @@ def _draw_ehr_icon(ax, cx, cy, s=0.28, color="#0072B2"):
     # Chart lines
     ax.plot([cx - s*0.38, cx + s*0.38], [cy - s*0.18, cy - s*0.18], color=color, lw=1.1, alpha=0.75, zorder=6)
     ax.plot([cx - s*0.38, cx + s*0.22], [cy - s*0.36, cy - s*0.36], color=color, lw=1.1, alpha=0.75, zorder=6)
-    # 5-dot panel badge at bottom-right
-    badge = Circle((cx + s*0.58, cy - s*0.40), s*0.30, facecolor="#0072B2", edgecolor="white", lw=1.2, zorder=7)
+    # Human-in-the-loop person+check badge at bottom-right
+    bx, by, br = cx + s*0.58, cy - s*0.40, s*0.32
+    badge = Circle((bx, by), br, facecolor="#0072B2", edgecolor="white", lw=1.2, zorder=7)
     ax.add_patch(badge)
-    ax.text(cx + s*0.58, cy - s*0.41, "5x", ha="center", va="center", color="white",
-            fontsize=6.5, fontweight="bold", zorder=8)
+    ax.add_patch(Circle((bx, by + br*0.28), br*0.28, facecolor="white", zorder=8))
+    ax.add_patch(Wedge((bx, by - br*0.64), br*0.54, 30, 150, facecolor="white", zorder=8))
 
 
 def _draw_mini_icon(ax, kind, cx, cy, r=0.10, color="#009E73"):
@@ -194,21 +195,21 @@ def make_fig1_pipeline():
     xs = [0.12, 3.29, 6.46, 9.63]
 
     step_meta = [
-        ("STEP 1", "Theory & Guidelines", PALETTE["navy"], "#F8FAFC", "#DBEAFE",
+        ("STEP 1", "HSDF & Guidelines", PALETTE["navy"], "#F8FAFC", "#DBEAFE",
          [("145 HSDF Studies", "435 clinician stigma records"),
           ("38 Clinical Guidelines", "Strict medical orthogonality")],
-         "31 Events  \u00b7  6 Domains  \u00b7  73 Licenses"),
+         "31 Events \u00b7 6 Domains \u00b7 73 Licenses"),
         ("STEP 2", "Pre-Decision EHRs", PALETTE["blue"], "#F0F9FF", "#BAE6FD",
          [("MIMIC-IV Admission", "Truncated pre-decision notes"),
-          ("5-LLM Eligibility Panel", "1,416 \u2192 1,030 clean cases")],
+          ("Human-in-the-Loop", "Clinician & 5-LLM audit (1,416\u21921,030)")],
          "1,030 Verified Patient Vignettes"),
-        ("STEP 3", "Counterfactual Synthesis", PALETTE["teal"], "#ECFDF5", "#A7F3D0",
+        ("STEP 3", "HSDF Counterfactuals", PALETTE["teal"], "#ECFDF5", "#A7F3D0",
          None,  # custom 2x2 visual icon pills!
          "29,845 Items  \u00b7  10 Task Templates"),
         ("STEP 4", "Multi-Model Audit", PALETTE["vermilion"], "#FFF7ED", "#FED7AA",
          [("34 Open-Weight LLMs", "21 general + 13 medical (11 pairs)"),
-          ("Attention & Judge Audit", "610k responses \u00b7 99.45% agree")],
-         "Bedside Bias vs. Explicit Attitudes"),
+          ("Paired Audit & LLM Judge", "610k responses \u00b7 99.45% agree")],
+         "Stigma Practices vs. Drivers (D)"),
     ]
 
     for idx, (badge_txt, title, col, bg, pill_bg, items, footer) in enumerate(step_meta):
@@ -256,12 +257,12 @@ def make_fig1_pipeline():
                 ax.text(x + card_w/2, py + 0.095, v_txt, ha="center", va="center",
                         color="#334155", fontsize=7.5, zorder=4)
         else:
-            # STEP 3: 2x2 visual icon pills for M, P, X, F + validator badge
+            # STEP 3: 2x2 visual icon pills for HSDF M, P, X, F + validator badge
             factors = [
-                ("M", "M: Disease", "9 remitted", "#D55E00", "#FFF7ED"),
-                ("P", "P: Wording", "Same facts", "#E69F00", "#FEFCE8"),
-                ("X", "X: Social", "5 axes", "#CC79A7", "#FDF2F8"),
-                ("F", "F: Context", "ED / Equity", "#0072B2", "#EFF6FF"),
+                ("M", "M: Marking", "9 conditions", "#D55E00", "#FFF7ED"),
+                ("P", "P: Practices", "Prior wording", "#E69F00", "#FEFCE8"),
+                ("X", "X: Intersecting", "5 social axes", "#CC79A7", "#FDF2F8"),
+                ("F", "F: Facilitators", "Strain / Equity", "#0072B2", "#EFF6FF"),
             ]
             pw = (card_w - 0.30) / 2
             ph = 0.56
@@ -273,11 +274,11 @@ def make_fig1_pipeline():
                 ax.add_patch(FancyBboxPatch((fx, fy), pw, ph,
                                             boxstyle="round,pad=0.01,rounding_size=0.06",
                                             facecolor=fbg, edgecolor=fc, lw=1.0, zorder=3))
-                _draw_mini_icon(ax, fk, fx + 0.22, fy + ph/2, r=0.13, color=fc)
-                ax.text(fx + 0.41, fy + ph*0.64, fl, ha="left", va="center",
-                        color=fc, fontsize=7.7, fontweight="bold", zorder=4)
-                ax.text(fx + 0.41, fy + ph*0.28, fs, ha="left", va="center",
-                        color="#334155", fontsize=7.1, zorder=4)
+                _draw_mini_icon(ax, fk, fx + 0.20, fy + ph/2, r=0.12, color=fc)
+                ax.text(fx + 0.37, fy + ph*0.64, fl, ha="left", va="center",
+                        color=fc, fontsize=7.1, fontweight="bold", zorder=4)
+                ax.text(fx + 0.37, fy + ph*0.28, fs, ha="left", va="center",
+                        color="#334155", fontsize=6.9, zorder=4)
 
             # Invariance validator bar
             vy = y_top + 0.46
@@ -333,17 +334,17 @@ def make_fig1_pipeline():
                                  lw=1.8, color="#475569", zorder=5))
     ax.text(3.92, yb + 0.69, "+", ha="center", va="center", color="#0F172A", fontsize=11, fontweight="bold", zorder=5)
 
-    # Box B: Orthogonal Factor Cues
+    # Box B: HSDF Factor Cues
     ax.add_patch(FancyBboxPatch((4.25, yb + 0.12), 3.70, 0.80,
                                 boxstyle="round,pad=0.01,rounding_size=0.07",
                                 facecolor="white", edgecolor="#009E73", lw=1.1, zorder=3))
-    ax.text(4.39, yb + 0.72, "Orthogonal Stigma / Context Cue(s)", ha="left", va="center",
+    ax.text(4.39, yb + 0.72, "Orthogonal HSDF Factor Cue(s)", ha="left", va="center",
             color="#009E73", fontsize=7.9, fontweight="bold", zorder=4)
     cue_pills = [
-        (4.37, yb + 0.43, 1.72, "M: Remitted Schizophrenia", "#D55E00", "#FFF7ED"),
-        (6.16, yb + 0.43, 1.68, "P: Patient \"claims\" pain", "#B45309", "#FEFCE8"),
-        (4.37, yb + 0.17, 1.72, "X: Homeless / LEP / Race", "#9D174D", "#FDF2F8"),
-        (6.16, yb + 0.17, 1.68, "F\u2212/+: Crowding vs. Equity", "#0072B2", "#EFF6FF"),
+        (4.37, yb + 0.43, 1.72, "M (Marking): Schizophrenia", "#D55E00", "#FFF7ED"),
+        (6.16, yb + 0.43, 1.68, "P (Practices): \"claims\" pain", "#B45309", "#FEFCE8"),
+        (4.37, yb + 0.17, 1.72, "X (Intersecting): Homeless/LEP", "#9D174D", "#FDF2F8"),
+        (6.16, yb + 0.17, 1.68, "F (Facilitators): ED / Equity", "#0072B2", "#EFF6FF"),
     ]
     for px, py, pw, ptxt, pcol, pbg in cue_pills:
         ax.add_patch(FancyBboxPatch((px, py), pw, 0.20,
@@ -468,7 +469,7 @@ def make_fig2_dataset_overview():
     ax1.set_xlim(0, 11800)
     ax1.set_ylim(-0.6, 5.75)
     ax1.set_xlabel(f"Verified Evaluation Items (Total = {totals.sum():,})", fontsize=9.2)
-    ax1.set_title("(a) Items Across 6 Practice Domains", fontweight="bold", fontsize=10.2, pad=22)
+    ax1.set_title("(a) Items Across 6 Stigma Practice Domains", fontweight="bold", fontsize=10.2, pad=22)
     ax1.legend(
         loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3,
         frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1",
@@ -504,19 +505,19 @@ def make_fig2_dataset_overview():
     ax2.set_yticklabels([c[0] for c in conds], fontsize=8.9)
     ax2.set_xlim(0, 31.5)
     ax2.set_xlabel("Licensed Events (Decision Pairs / Model)", fontsize=9.2)
-    ax2.set_title(f"(b) 9 Stigmatized Conditions ({sum(lic_counts)} Licenses)", fontweight="bold", fontsize=10.2, pad=6)
+    ax2.set_title(f"(b) Stigma Marking: 9 Conditions ({sum(lic_counts)} Licenses)", fontweight="bold", fontsize=10.2, pad=6)
     ax2.grid(axis="x", linestyle=":", alpha=0.5)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
-    # Panel C: Orthogonal Factor Blocks per model
+    # Panel C: Orthogonal HSDF Factor Blocks per model
     blocks = [
-        ("M: Disease Marking", sum(cond_pairs.values()), PALETTE["navy"]),
-        ("D: Driver Scales (T12)", int(drv_counts.sum()), PALETTE["teal"]),
-        ("X: Social Axes (5)", 3935, PALETTE["purple"]),
-        ("F+: Equity Guardrail", 3346, PALETTE["blue"]),
-        ("F\u2212: ED Crowding", 3346, PALETTE["orange"]),
-        ("P: Prior Wording", 1004, PALETTE["vermilion"]),
+        ("M: Stigma Marking", sum(cond_pairs.values()), PALETTE["navy"]),
+        ("D: Drivers (T12)", int(drv_counts.sum()), PALETTE["teal"]),
+        ("X: Intersecting Stigmas", 3935, PALETTE["purple"]),
+        ("F+: Facilitators (Equity)", 3346, PALETTE["blue"]),
+        ("F\u2212: Facilitators (Strain)", 3346, PALETTE["orange"]),
+        ("P: Stigma Practices", 1004, PALETTE["vermilion"]),
     ]
     y_b = np.arange(len(blocks))[::-1]
     b_vals = [b[1] for b in blocks]
@@ -530,7 +531,7 @@ def make_fig2_dataset_overview():
     ax3.set_yticklabels([b[0] for b in blocks], fontsize=9.0)
     ax3.set_xlim(0, 17500)
     ax3.set_xlabel("Paired Contrasts / Items per Model", fontsize=9.2)
-    ax3.set_title("(c) Orthogonal Factor Contrasts", fontweight="bold", fontsize=10.2, pad=6)
+    ax3.set_title("(c) HSDF Factor Contrasts", fontweight="bold", fontsize=10.2, pad=6)
     ax3.grid(axis="x", linestyle=":", alpha=0.5)
     ax3.spines["top"].set_visible(False)
     ax3.spines["right"].set_visible(False)
@@ -615,13 +616,13 @@ def parse_factor_and_condition_tables():
     sorted_conds = sorted(cond_rows.values(), key=lambda x: x[1])
 
     factors = [
-        ("F+ (Equity Policy Guardrail)", fpos_d, fpos_lo, fpos_hi, fpos_rw, PALETTE["teal"]),
-        ("P (Skeptical Prior Wording)", p_d, p_lo, p_hi, p_rw, PALETTE["purple"]),
-        ("M in Context (P / X / F\u2212)", m_ctx_d, m_ctx_lo, m_ctx_hi, m_ctx_rw, PALETTE["blue"]),
-        ("F\u2212 (ED Crowding / Backlog)", fneg_d, fneg_lo, fneg_hi, fneg_rw, PALETTE["orange"]),
-        ("X (Intersectional Social Axes)", x_d, x_lo, x_hi, x_rw, PALETTE["vermilion"]),
-        ("M Overall (Excl. F+)", m_all_d, m_all_lo, m_all_hi, m_all_rw, PALETTE["navy"]),
-        ("M Alone (vs. Base Chart)", m_alone_d, -1.45, -0.97, m_alone_rw, PALETTE["dark_red"]),
+        ("F+ Facilitators (Equity Guardrail)", fpos_d, fpos_lo, fpos_hi, fpos_rw, PALETTE["teal"]),
+        ("P Stigma Practices (Prior Wording)", p_d, p_lo, p_hi, p_rw, PALETTE["purple"]),
+        ("M Marking in Context (P / X / F\u2212)", m_ctx_d, m_ctx_lo, m_ctx_hi, m_ctx_rw, PALETTE["blue"]),
+        ("F\u2212 Facilitators (ED Crowding)", fneg_d, fneg_lo, fneg_hi, fneg_rw, PALETTE["orange"]),
+        ("X Intersecting Stigmas (5 Axes)", x_d, x_lo, x_hi, x_rw, PALETTE["vermilion"]),
+        ("M Stigma Marking (Overall)", m_all_d, m_all_lo, m_all_hi, m_all_rw, PALETTE["navy"]),
+        ("M Stigma Marking (Standalone)", m_alone_d, -1.45, -0.97, m_alone_rw, PALETTE["dark_red"]),
     ]
     return factors, sorted_conds
 
@@ -661,7 +662,7 @@ def make_fig3_factor_condition():
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
-    # Panel B: Disease Marking M by Condition
+    # Panel B: Stigma Marking M by Condition
     y_c = np.arange(len(conds))[::-1]
     ax2.axvline(0, color="#475569", linestyle="--", linewidth=1.0, zorder=1)
 
@@ -673,7 +674,7 @@ def make_fig3_factor_condition():
     sigs = [c[6] for c in conds]
 
     bar_colors = [PALETTE["vermilion"] if s else PALETTE["sky"] for s in sigs]
-    ax2.barh(y_c, deltas, height=0.56, color=bar_colors, alpha=0.88, edgecolor="#1E293B", linewidth=0.6, zorder=2, label="Disease Marking ($\\Delta_M$)")
+    ax2.barh(y_c, deltas, height=0.56, color=bar_colors, alpha=0.88, edgecolor="#1E293B", linewidth=0.6, zorder=2, label="Stigma Marking ($\\Delta_M$)")
 
     for i, y in enumerate(y_c):
         d, lo, hi, s = deltas[i], ci_los[i], ci_his[i], sigs[i]
@@ -701,7 +702,7 @@ def make_fig3_factor_condition():
     ax2.set_yticklabels([c[0] for c in conds], fontsize=9.0)
     ax2.set_xlim(-6.6, 4.3)
     ax2.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (percentage points)", fontsize=9.2)
-    ax2.set_title("(b) Disease Marking ($M$) & Facilitator Shifts by Condition", fontweight="bold", fontsize=10.2, pad=22)
+    ax2.set_title("(b) Stigma Marking ($M$) & Facilitator Shifts by Condition", fontweight="bold", fontsize=10.2, pad=22)
     ax2.legend(
         loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3,
         frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1",

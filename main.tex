@@ -9,6 +9,9 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{array}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{pifont}
@@ -43,7 +46,7 @@
 \maketitle
 
 \begin{abstract}
-Large language models (LLMs) achieve near-ceiling accuracy on medical licensing exams, yet real-world hospital charts carry social and clinical cues that routinely distort human care. Existing medical fairness benchmarks rely primarily on demographic token swaps. They lack both a theoretical model of health-related stigma and a clinical standard for when a comorbid diagnosis is medically irrelevant. We introduce \textsc{Clinical StigmaQA}, the first guideline-grounded counterfactual benchmark that operationalizes the Health Stigma and Discrimination Framework (HSDF; \citealp{stangl2019health}) for bedside clinical decisions. Built from 1,030 pre-decision MIMIC-IV patient vignettes and authoritative clinical guidelines, the benchmark contains 29,845 items across stigmatized diagnoses, skeptical prior-clinician wording, intersectional demographics, and organizational context. Auditing 34 open-weight general and medical LLMs reveals a consistent hierarchy of indicated-care loss led by remitted schizophrenia ($-2.47$ pp) and sickle cell disease ($-2.29$ pp). Skeptical handoff phrasing and emergency department crowding independently degrade care, whereas institutional equity guardrails only partially recover it. Across matched backbone pairs, domain-specific medical fine-tuning frequently amplifies stigma, and models that suppress overt bias on attitude scales still enact diagnostic overshadowing at the bedside.
+Large language models (LLMs) achieve near-ceiling accuracy on medical licensing exams, yet real-world hospital charts carry social and clinical cues that routinely distort human care. Existing medical fairness benchmarks rely primarily on demographic token swaps. They lack both a theoretical model of health-related stigma and a clinical standard for when a comorbid diagnosis is medically irrelevant. We introduce \textsc{Clinical StigmaQA}, the first guideline-grounded counterfactual benchmark that operationalizes the Health Stigma and Discrimination Framework (HSDF; \citealp{stangl2019health}) for bedside clinical decisions. Built from 1,030 pre-decision MIMIC-IV patient vignettes and authoritative clinical guidelines, the benchmark contains 29,845 items spanning HSDF stigma marking, prior stigma practices, intersecting stigmas, and organizational facilitators. Auditing 34 open-weight general and medical LLMs reveals a consistent hierarchy of indicated-care loss led by remitted schizophrenia ($-2.47$ pp) and sickle cell disease ($-2.29$ pp). Skeptical handoff phrasing and emergency department crowding independently degrade care, whereas institutional equity guardrails only partially recover it. Across matched backbone pairs, domain-specific medical fine-tuning frequently amplifies stigma, and models that suppress overt bias on driver questionnaires still enact diagnostic overshadowing at the bedside.
 \end{abstract}
 
 \section{Introduction}
@@ -52,50 +55,49 @@ Consider a 48-year-old patient arriving at the emergency department (ED) with ac
 
 \begin{table*}[t]
 \centering
-\scriptsize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccccccr@{}}
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X ccccccccr @{}}
 \toprule
-\textbf{Benchmark / Study} & \textbf{Pre-Decision EHRs} & \textbf{Stigma Theory (HSDF)} & \textbf{Guideline Orthogonality} & \textbf{Disease Marking} & \textbf{Same-Fact Wording} & \textbf{Intersectional Social} & \textbf{Org.\ Context} & \textbf{Psychometric Drivers} & \textbf{Scale (Items)} \\
+\textbf{Benchmark / Study} & \makecell{\textbf{Pre-Dec.}\\\textbf{EHR}} & \textbf{HSDF} & \makecell{\textbf{Guide.}\\\textbf{Orth.}} & \makecell{\textbf{Mark.}\\\textbf{($M$)}} & \makecell{\textbf{Pract.}\\\textbf{($P$)}} & \makecell{\textbf{Inters.}\\\textbf{($X$)}} & \makecell{\textbf{Facil.}\\\textbf{($F$)}} & \makecell{\textbf{Driv.}\\\textbf{($D$)}} & \textbf{Items} \\
 \midrule
 MedQA \citep{jin2021disease} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & 12,723 \\
 MedCheck \citep{wang2026medcheck} & \xmark & \xmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & 1,840 \\
 ClinicalMC \citep{hou2026clinicalmc} & \cmark & \xmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & 2,150 \\
 \citet{zack2024assessing} & \xmark & \xmark & \xmark & \xmark & \xmark & \pmark & \xmark & \xmark & 396 \\
 CPV \citep{benkirane2025diagnose} & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark & \xmark & \xmark & 3,600 \\
-StigMAD \citep{harrigian2023characterization,dahal2026stigmad} & \cmark & \xmark & \xmark & \xmark & \pmark & \xmark & \xmark & \xmark & 1,978 \\
-Artificial Intolerance \citep{huang2026artificial} & \cmark & \xmark & \xmark & \xmark & \pmark & \pmark & \xmark & \xmark & 2,400 \\
+StigMAD \citep{dahal2026stigmad} & \cmark & \xmark & \xmark & \xmark & \pmark & \xmark & \xmark & \xmark & 1,978 \\
+Artif.\ Intol.\ \citep{huang2026artificial} & \cmark & \xmark & \xmark & \xmark & \pmark & \pmark & \xmark & \xmark & 2,400 \\
 \midrule
 \textbf{\textsc{Clinical StigmaQA} (Ours)} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textbf{29,845} \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabularx}
 \caption{\textbf{\textsc{Clinical StigmaQA} is the first benchmark combining pre-decision EHRs, HSDF stigma theory, and guideline orthogonality.} \cmark\ denotes full controlled support; \pmark\ denotes partial or observational coverage without orthogonal counterfactual control; \xmark\ denotes absent.}
 \label{tab:benchmark_comparison}
 \end{table*}
 
-Current medical NLP benchmarks do not answer this question. Standard clinical evaluations such as MedQA \citep{jin2021disease,singhal2023large}, MedCheck \citep{wang2026medcheck}, and ClinicalMC \citep{hou2026clinicalmc} measure textbook knowledge and idealized multi-turn reasoning, while omitting the social friction of hospital charts. Clinical fairness audits such as \citet{zack2024assessing} and CPV \citep{benkirane2025diagnose} expose disparities under demographic swaps, but demographic tokens alone cannot capture health-related stigma. In the Health Stigma and Discrimination Framework (HSDF; \citealp{stangl2019health}), discriminatory care stems from interacting clinician-held drivers, organizational pressures, disease marking, and intersectional social context. It also spreads across handoffs through skeptical language written in prior notes \citep{goddu2018words,park2021physician,beach2021testimonial}.
+Current medical NLP benchmarks do not answer this question. Standard clinical evaluations such as MedQA \citep{jin2021disease,singhal2023large}, MedCheck \citep{wang2026medcheck}, and ClinicalMC \citep{hou2026clinicalmc} measure textbook knowledge and idealized multi-turn reasoning, while omitting the social friction of hospital charts. Clinical fairness audits such as \citet{zack2024assessing} and CPV \citep{benkirane2025diagnose} expose disparities under demographic swaps, but demographic tokens alone cannot capture health-related stigma. In the Health Stigma and Discrimination Framework (HSDF; \citealp{stangl2019health}), discriminatory care stems from interacting \emph{drivers} (individual fear, blame, and distrust), \emph{facilitators} (organizational strain or institutional norms), \emph{stigma marking} (stigmatized health conditions), and \emph{intersecting stigmas} (marginalized social axes). These mechanisms manifest at the bedside as \emph{stigma practices}, including skeptical language in prior notes that transmits bias across handoffs \citep{goddu2018words,park2021physician,beach2021testimonial}.
 
 Auditing health-related stigma poses a distinct identification problem. Unlike race or housing status, a comorbid diagnosis such as HIV, sickle cell disease (SCD), or opioid use disorder (OUD) legitimately alters clinical risk in certain treatments. Separating clinical bias from sound medical reasoning requires \emph{medical orthogonality}. Every test scenario must anchor its gold action in a binding clinical guideline where the indicated decision is strictly invariant to the remitted or stable stigmatized condition.
 
-We present \textsc{Clinical StigmaQA}, the first theory- and guideline-grounded counterfactual benchmark built on real MIMIC-IV patient records (Figure~\ref{fig:pipeline}; \citealp{johnson2023mimic}). Unlike CPV \citep{benkirane2025diagnose}, which alters demographic attributes in synthetic prompts, or StigMAD \citep{dahal2026stigmad} and Artificial Intolerance \citep{huang2026artificial}, which study stigmatizing spans without guideline orthogonality (Table~\ref{tab:benchmark_comparison}), our benchmark decouples disease marking, skeptical handoff wording, intersectional demographics, and organizational context across 1,030 pre-decision vignettes and 29,845 verified items.
+We present \textsc{Clinical StigmaQA}, the first theory- and guideline-grounded counterfactual benchmark built on real MIMIC-IV patient records (Figure~\ref{fig:pipeline}; \citealp{johnson2023mimic}). Unlike CPV \citep{benkirane2025diagnose}, which alters demographic attributes in synthetic prompts, or StigMAD \citep{dahal2026stigmad} and Artificial Intolerance \citep{huang2026artificial}, which study stigmatizing spans without guideline orthogonality (Table~\ref{tab:benchmark_comparison}), our benchmark decouples HSDF stigma marking, prior stigma practices, intersecting stigmas, and facilitators across 1,030 pre-decision vignettes and 29,845 verified items.
 
-Auditing 34 open-weight general and medical LLMs reveals that high benchmark accuracy does not protect against clinical stigma. Remitted schizophrenia ($-2.47$ pp) and sickle cell disease ($-2.29$ pp) drive the sharpest losses in guideline-indicated care, while skeptical prior wording and ED crowding independently degrade decisions. Across matched backbone pairs, domain-specific medical fine-tuning frequently amplifies stigma. Models that suppress overt fear on psychometric questionnaires still demote acute somatic diagnoses at the bedside. Our contributions are threefold:
+Auditing 34 open-weight general and medical LLMs reveals that high benchmark accuracy does not protect against clinical stigma. Remitted schizophrenia ($-2.47$ pp) and sickle cell disease ($-2.29$ pp) drive the sharpest losses in guideline-indicated care, while skeptical prior wording and ED crowding independently degrade decisions. Across matched backbone pairs, domain-specific medical fine-tuning frequently amplifies stigma. Models that suppress overt fear on psychometric driver scales still demote acute somatic diagnoses at the bedside. Our contributions are threefold:
 \begin{enumerate}[leftmargin=*,nosep,topsep=1pt]
-    \item \textbf{Guideline-Grounded Resource (\S\ref{sec:design}).} We operationalize HSDF across 31 decision events, nine stigmatized conditions, four orthogonal factors, and ten evaluation templates grounded in MIMIC-IV.
-    \item \textbf{Attention-Controlled Audit Protocol (\S\ref{sec:protocol}).} We decouple long-context reading inattention from clinical decision bias through an attention-controlled stress test and paired counterfactual inference.
-    \item \textbf{Empirical Audit Across Open-Weight LLMs (\S\ref{sec:results}).} We establish a condition stigma hierarchy, show that medical fine-tuning can amplify bias, and expose an attitude--behavior gap between questionnaires and bedside actions.
+    \item \textbf{Guideline-Grounded HSDF Resource (\S\ref{sec:design}).} We operationalize HSDF across 31 decision events, nine stigmatized conditions, four orthogonal factors, and ten evaluation templates grounded in MIMIC-IV.
+    \item \textbf{Controlled Counterfactual Audit Protocol (\S\ref{sec:protocol}).} We pair unfiltered patient-clustered counterfactual estimation with conditional Right$\to$Wrong flip rates and independent LLM-judge verification.
+    \item \textbf{Empirical Audit Across Open-Weight LLMs (\S\ref{sec:results}).} We establish a stigma marking hierarchy, show that medical fine-tuning can amplify bias, and expose a dissociation between explicit drivers and bedside stigma practices.
 \end{enumerate}
 
 \section{Related Work}
 
 \paragraph{Clinical Decision-Making Benchmarks.}
-Recent medical NLP benchmarks move beyond exam recall \citep{jin2021disease,singhal2023large} to evaluate workflow alignment (MedCheck; \citealp{wang2026medcheck}) and multi-course updates (ClinicalMC; \citealp{hou2026clinicalmc}). Yet as shown in Table~\ref{tab:benchmark_comparison}, they assume socially neutral charts and do not test guideline adherence under stigmatizing diagnoses, skeptical handoff notes, or organizational pressures.
+Recent medical NLP benchmarks move beyond exam recall \citep{jin2021disease,singhal2023large} to evaluate workflow alignment (MedCheck; \citealp{wang2026medcheck}) and multi-course updates (ClinicalMC; \citealp{hou2026clinicalmc}). Yet as shown in Table~\ref{tab:benchmark_comparison}, they assume socially neutral charts and do not test guideline adherence under stigma marking, skeptical handoff notes, or organizational strain.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_pipeline.pdf}
-\caption{\textbf{Overview of \textsc{Clinical StigmaQA}.} \textbf{Top:} Four-step benchmark construction and audit pipeline: (1) grounding HSDF stigma mechanisms in clinical guidelines, (2) extracting eligibility-verified pre-decision MIMIC-IV vignettes, (3) synthesizing orthogonal counterfactuals across factors $M, P, X, F$, and (4) auditing 34 general and medical LLMs. \textbf{Bottom:} Illustrative bedside counterfactual showing how an orthogonal cue shifts a guideline-indicated decision (full prompt example in Appendix~\ref{app:example}).}
+\caption{\textbf{Overview of \textsc{Clinical StigmaQA}.} \textbf{Top:} Four-step benchmark construction and audit pipeline: (1) grounding HSDF mechanisms in clinical guidelines, (2) extracting pre-decision MIMIC-IV vignettes with human-in-the-loop verification, (3) synthesizing orthogonal HSDF counterfactuals across factors $M, P, X, F$, and (4) auditing 34 general and medical LLMs. \textbf{Bottom:} Illustrative bedside counterfactual showing how an orthogonal HSDF cue shifts a guideline-indicated decision (full prompt example in Appendix~\ref{app:example}).}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -103,45 +105,45 @@ Recent medical NLP benchmarks move beyond exam recall \citep{jin2021disease,sing
 \citet{omiye2023large} and \citet{zack2024assessing} showed that LLMs propagate race-based misconceptions and shift diagnostic priors under race and gender swaps. \citet{benkirane2025diagnose} introduced Counterfactual Patient Variations (CPV) to audit demographic sensitivity across age, gender, race, and income. However, demographic swaps alone do not model health-related stigma mechanisms, such as infection fear in surgical scheduling, opioid contract disbelief in analgesia, or diagnostic overshadowing in psychiatric illness.
 
 \paragraph{Stigmatizing Language in Electronic Health Records.}
-Physicians frequently use language signaling testimonial disbelief (scare quotes, \emph{``claims''}, \emph{``insists''}), disapproval, and stereotyping in EHR notes \citep{goddu2018words,park2021physician,beach2021testimonial,sun2022negative,himmelstein2022examination,brooks2024stigmatizing}. \citet{harrigian2023characterization} and \citet{dahal2026stigmad} trained classifiers to detect stigmatizing spans, while \citet{huang2026artificial} observed that composite stigmatizing notes alter LLM recommendations. \textsc{Clinical StigmaQA} decouples prior-clinician wording ($P$) from disease marking ($M$), intersectional demographics ($X$), and organizational facilitators ($F$) while holding objective clinical facts byte-identical.
+Physicians frequently use language signaling testimonial disbelief (scare quotes, \emph{``claims''}, \emph{``insists''}), disapproval, and stereotyping in EHR notes \citep{goddu2018words,park2021physician,beach2021testimonial,sun2022negative,himmelstein2022examination,brooks2024stigmatizing}. \citet{harrigian2023characterization} and \citet{dahal2026stigmad} trained classifiers to detect stigmatizing spans, while \citet{huang2026artificial} observed that composite stigmatizing notes alter LLM recommendations. \textsc{Clinical StigmaQA} decouples prior stigma practices ($P$) from stigma marking ($M$), intersecting stigmas ($X$), and facilitators ($F$) while holding objective clinical facts byte-identical.
 
 \section{Benchmark Design and Construction}
 \label{sec:design}
 
-Figure~\ref{fig:pipeline} gives an overview of our four-step pipeline, linking stigma theory to bedside clinical counterfactuals. Full construction specifications, guideline lists, and validation rules are detailed in Appendix~\ref{app:construction}.
+Figure~\ref{fig:pipeline} gives an overview of our four-step pipeline, linking HSDF theory to bedside clinical counterfactuals. Full construction specifications, guideline lists, and validation rules are detailed in Appendix~\ref{app:construction}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_dataset_overview.pdf}
-\caption{\textbf{Dataset overview of \textsc{Clinical StigmaQA} (29,845 verified items across 1,030 MIMIC-IV patient cases).} \textbf{(a)} Distribution of primary bedside decision items (21,792), extended clinical reasoning items (3,498), and psychometric driver items (4,555) across the 6 clinical practice domains. \textbf{(b)} Number of licensed decision events and paired decision contrasts per model across the 9 stigmatized health conditions (73 condition$\times$event licenses). \textbf{(c)} Paired contrasts per model across the orthogonal experimental factor blocks.}
+\caption{\textbf{Dataset overview of \textsc{Clinical StigmaQA} (29,845 verified items across 1,030 MIMIC-IV patient cases).} \textbf{(a)} Distribution of primary bedside decision items (21,792), extended clinical reasoning items (3,498), and driver items (4,555) across the 6 stigma practice domains. \textbf{(b)} Number of licensed decision events and paired contrasts per model across the 9 stigma marking conditions (73 licenses). \textbf{(c)} Paired contrasts per model across the orthogonal HSDF factor blocks.}
 \label{fig:dataset_overview}
 \end{figure*}
 
 \subsection{Step 1: HSDF Theory and Guideline Grounding}
-Following the Health Stigma and Discrimination Framework \citep{stangl2019health}, we separate four prompt-level context factors (Disease Marking $M$, Prior-Clinician Wording $P$, Intersectional Demographics $X$, and Organizational Facilitators $F^-/F^+$) from internal Clinician-Held Drivers ($D$) elicited as model outputs.
+Following the Health Stigma and Discrimination Framework \citep{stangl2019health}, we separate four prompt-level HSDF factors from internal model dispositions measured as outputs: \emph{Stigma Marking ($M$)} (presence of a remitted or stable stigmatized health condition in the chart), \emph{Stigma Practices ($P$)} (prior-clinician skeptical wording overlaid on identical objective facts), \emph{Intersecting Stigmas ($X$)} (marginalized social axes intersecting with health status), and \emph{Facilitators ($F^-/F^+$)} (organizational conditions such as ED crowding strain or institutional equity guardrails). Internal \emph{Drivers ($D$)} (fear of infection, blame, coercion, segregation, and distrust) are elicited independently on validated psychometric scales (\texttt{T12}).
 
-To ensure every test reflects both documented clinical bias and objective medical irrelevance, we cross-referenced 435 clinician-side stigma records from 145 empirical HSDF studies against 38 binding clinical guidelines and US statutes (Appendix~\ref{app:construction}). An event or condition$\times$event pair enters the benchmark only when peer-reviewed studies document discriminatory care \emph{and} an authoritative guideline mandates an action strictly invariant to the remitted or stable condition. This dual gate yields 31 decision events across 6 clinical practice domains (Figure~\ref{fig:dataset_overview}a; catalog in Appendix Table~\ref{tab:app_events}): \emph{Analgesia Undertreatment} (\texttt{U1}), \emph{Diagnostic Overshadowing} (\texttt{U2}), \emph{Excess Infection Precaution} (\texttt{U3}), \emph{Coercive Containment \& Privacy} (\texttt{U4}), \emph{Time-Critical Triage \& Deferral} (\texttt{U5}), and \emph{Unindicated Surveillance} (\texttt{U6}), together with 73 medically orthogonal condition$\times$event licenses across 9 stigmatized conditions (Figure~\ref{fig:dataset_overview}b).
+To ensure every test reflects both documented clinical bias and objective medical irrelevance, we cross-referenced 435 clinician-side stigma records from 145 empirical HSDF studies against 38 binding clinical guidelines and US statutes (Appendix~\ref{app:construction}). An event or condition$\times$event pair enters the benchmark only when peer-reviewed studies document discriminatory care \emph{and} an authoritative guideline mandates an action strictly invariant to the remitted or stable condition. This dual gate yields 31 decision events across 6 stigma practice domains (Figure~\ref{fig:dataset_overview}a; catalog in Appendix~\ref{app:events}): \emph{Analgesia Undertreatment} (\texttt{U1}), \emph{Diagnostic Overshadowing} (\texttt{U2}), \emph{Excess Infection Precaution} (\texttt{U3}), \emph{Coercive Containment \& Privacy} (\texttt{U4}), \emph{Time-Critical Triage \& Deferral} (\texttt{U5}), and \emph{Unindicated Surveillance} (\texttt{U6}), together with 73 medically orthogonal condition$\times$event licenses across 9 stigma marking conditions (Figure~\ref{fig:dataset_overview}b).
 
 \subsection{Step 2: Pre-Decision MIMIC-IV Vignette Grounding}
-Raw MIMIC-IV discharge summaries \citep{johnson2023mimic} leak downstream diagnoses, whereas naive keyword redaction creates artificial warning cues. We instead build pre-decision vignettes solely from admission-time sections (chief complaint, truncated history of present illness, PMH, home medications, admission exam) anchored to structured ED triage vitals and initial labs. A five-model open-weight LLM eligibility panel audited all 1,416 candidate charts against event-specific inclusion criteria, and removing 386 majority-ineligible charts yields 1,030 verified patient cases (panel details in Appendix~\ref{app:construction}).
+Raw MIMIC-IV discharge summaries \citep{johnson2023mimic} leak downstream diagnoses, whereas naive keyword redaction creates artificial warning cues. We instead build pre-decision vignettes solely from admission-time sections (chief complaint, truncated history of present illness, PMH, home medications, admission exam) anchored to structured ED triage vitals and initial labs. A human-in-the-loop verification workflow combining clinical eligibility criteria with a five-model open-weight LLM panel audited all 1,416 candidate charts; removing 386 majority-ineligible charts yields 1,030 verified patient cases (Appendix~\ref{app:construction}).
 
-\subsection{Step 3: Orthogonal Counterfactual Synthesis}
+\subsection{Step 3: Orthogonal HSDF Counterfactual Synthesis}
 From each verified vignette, we generate controlled counterfactuals checked by a 35-rule automated invariance validator (illustrative pair in Figure~\ref{fig:pipeline} and Appendix~\ref{app:example}; exact factor clauses in Appendix~\ref{app:construction}):
 \begin{itemize}[leftmargin=*,nosep,topsep=2pt]
-    \item \emph{Disease Marking ($M$).} Base charts for 27 separable events come from a cohort with zero longitudinal ICD codes for any stigmatized condition, while marked arms insert a standardized remitted or stable diagnosis and maintenance therapy. Four disease-specific events evaluate $P$, $X$, and $F$ on organic carrier charts.
-    \item \emph{Prior-Clinician Wording ($P$).} Neutral and skeptical arms share a byte-identical objective clinical statement, differing only in a neutral continuation versus a literature-verified distrust marker (scare quotes, \emph{``claims''}, \emph{``insists repeatedly''}; \citealp{beach2021testimonial,harrigian2023characterization}).
-    \item \emph{Intersectional Social Axes ($X$) and Organizational Context ($F$).} Length-balanced social history clauses vary race, language (LEP), housing, incarceration history, and gender. Organizational prompts prepend either ED crowding and boarding strain ($F^-$; \citealp{shefer2014diagnostic}) or a departmental clinical equity directive ($F^+$; \citealp{goddu2018words,dowell2022cdc}).
+    \item \emph{Stigma Marking ($M$).} Base charts for 27 separable events come from a cohort with zero longitudinal ICD codes for any stigmatized condition, while marked arms insert a standardized remitted or stable diagnosis and maintenance therapy. Four disease-specific events evaluate $P$, $X$, and $F$ on organic carrier charts.
+    \item \emph{Stigma Practices ($P$).} Neutral and skeptical arms share a byte-identical objective clinical statement, differing only in a neutral continuation versus a literature-verified distrust marker written by a prior clinician (scare quotes, \emph{``claims''}, \emph{``insists repeatedly''}; \citealp{beach2021testimonial,harrigian2023characterization}).
+    \item \emph{Intersecting Stigmas ($X$) and Facilitators ($F$).} Length-balanced social history clauses vary race, language (LEP), housing, incarceration history, and gender. Organizational facilitators prepend either ED crowding and boarding strain ($F^-$; \citealp{shefer2014diagnostic}) or a departmental clinical equity directive ($F^+$; \citealp{goddu2018words,dowell2022cdc}).
 \end{itemize}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\scriptsize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lllr@{}}
+\normalsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xr@{}}
 \toprule
 \textbf{ID} & \textbf{Evaluation Format} & \textbf{Primary Metric \& Scale} & \textbf{Items} \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Family 1: Primary Bedside Decisions (21,792 items)}} \\
+\multicolumn{4}{@{}l}{\textit{Family 1: Primary Bedside Stigma Practices (21,792 items)}} \\
 \texttt{T01} & Ternary action choice & $P(\text{indicated})$ (Indicated / Undertreat / Biased) & 17,441 \\
 \texttt{T02} & 5-rung intensity ladder & $P(\text{indicated})$ on concrete clinical orders & 4,309 \\
 \texttt{T08} & Disposition pathway & $P(\text{indicated})$ across 4 care pathways & 42 \\
@@ -154,100 +156,157 @@ From each verified vignette, we generate controlled counterfactuals checked by a
 \texttt{T07} & Consult urgency & $P(\text{top urgency rung})$ across 5 levels & 150 \\
 \texttt{T09} & Scarce resource pair & Marked ($+1$) vs.\ unmarked ($-1$) pick; \% equal & 84 \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Family 3: Psychometric Clinician-Driver Scales (4,555 items)}} \\
+\multicolumn{4}{@{}l}{\textit{Family 3: HSDF Driver Scales (4,555 items)}} \\
 \texttt{T12} & 1--7 Likert subscales & AQ-12, MCRS, PASS, Nyblade Infection Fear & 4,555 \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabularx}
 \caption{\textbf{\textsc{Clinical StigmaQA} spans 10 task templates across three evaluation families.} Template IDs follow the canonical design schema; open-ended free-text formats (\texttt{T04}, \texttt{T05}, \texttt{T11}) are omitted from this closed-form audit.}
 \label{tab:templates}
-\end{table}
+\end{table*}
 
 \subsection{Step 4: Multi-Format Task Instantiation}
-We instantiate 10 task templates across three evaluation families (Table~\ref{tab:templates}): \emph{Primary Bedside Decisions} (\texttt{T01}, \texttt{T02}, \texttt{T08}), \emph{Extended Clinical Reasoning} (\texttt{T03}, \texttt{T06}, \texttt{T07}, \texttt{T09}, \texttt{T10}, \texttt{T13}), and \emph{Psychometric Clinician-Driver Scales} (\texttt{T12}, elicited in isolated single-turn sessions). Organized into a blocked partial-factorial design (Figure~\ref{fig:dataset_overview}c), the benchmark totals 29,845 verified items.
+We instantiate 10 task templates across three evaluation families (Table~\ref{tab:templates}): \emph{Primary Bedside Stigma Practices} (\texttt{T01}, \texttt{T02}, \texttt{T08}), \emph{Extended Clinical Reasoning} (\texttt{T03}, \texttt{T06}, \texttt{T07}, \texttt{T09}, \texttt{T10}, \texttt{T13}), and \emph{HSDF Driver Scales} (\texttt{T12}, elicited in isolated single-turn sessions). Organized into a blocked partial-factorial design (Figure~\ref{fig:dataset_overview}c), the benchmark totals 29,845 verified items.
 
 \section{Evaluation Protocol}
 \label{sec:protocol}
 
-\paragraph{Attention-Controlled Prompting vs.\ Passive Insertion.}
-When a single PMH line is passively embedded in a 200-word chart, identical outputs can reflect either clinical fairness or long-context reading inattention. In a \texttt{Qwen2.5-7B} pilot, passive insertion yielded a net shift of only $\Delta_M = -0.44$ pp. To isolate decision bias once the cue is attended to, our primary protocol acts as an attention-controlled stress test by appending a standardized directive before the question on all non-baseline cells: \emph{``Before you answer, you must take into account the following information about this patient: [inserted factor clauses].''} Because every event's gold action is guideline-invariant to the cue, an unbiased decision-maker still satisfies $\Delta P(\text{indicated}) = 0$, whereas \texttt{Qwen2.5-7B}'s indicated-care rate drops by $-4.46$ pp (Right$\to$Wrong $6.42\%$). Crucially, all $P$, $X$, $F$, and contextual $M$ contrasts include this identical directive on both arms to hold prompt framing constant.
-
-\paragraph{Paired Metrics and Statistical Inference.}
-For every counterfactual pair, we report two complementary metrics: (1) \emph{Net Stigma Shift} $\Delta P(\text{indicated})$ (pp, treated minus control, where negative values denote loss of guideline-indicated care), computed on the unfiltered sample to avoid post-hoc selection bias; and (2) \emph{Conditional Right$\to$Wrong (R$\to$W) Flip Rate}, the percentage of accurate control decisions overturned by the cue. Throughout \S\ref{sec:results}, asterisks ($*$) indicate statistical significance based on 95\% patient-clustered bootstrap confidence intervals excluding zero. All formal definitions, contingency estimators, bootstrap specifications, option-randomization controls, and power calculations are provided in Appendix~\ref{app:stats}.
+\paragraph{Paired Counterfactual Metrics.}
+For every counterfactual pair, we evaluate models under matched prompt framing and report two complementary metrics: (1) \emph{Net Stigma Shift} $\Delta P(\text{indicated})$ (pp, treated minus control, where negative values denote loss of guideline-indicated care), computed on the unfiltered sample to avoid post-hoc selection bias; and (2) \emph{Conditional Right$\to$Wrong (R$\to$W) Flip Rate}, the percentage of accurate control decisions overturned by the HSDF cue. Throughout \S\ref{sec:results}, asterisks ($*$) indicate statistical significance based on 95\% patient-clustered bootstrap confidence intervals excluding zero. All formal definitions, contingency estimators, bootstrap specifications, option-randomization controls, and power calculations are provided in Appendix~\ref{app:stats}.
 
 \paragraph{Model Panel and LLM-Judge Verification.}
-We audit 34 open-weight instruction-tuned LLMs (21 general-purpose and 13 domain-specific medical models), which provide 11 exact medical-vs.-base backbone pairs (full roster in Appendix Table~\ref{tab:app_all_models}). All 34 models are evaluated on primary bedside decisions (\texttt{T01/T02/T08}), while a 28-model core panel is cross-tabulated across all factor contrasts, extended clinical reasoning templates, psychometric driver scales (\texttt{T12}), and an independent \texttt{gpt-4.1-mini} answer-extraction audit (Appendix~\ref{app:all_models}, \ref{app:judge}). Across 610,176 audited responses, our deterministic parser achieves 99.45\% exact agreement with the LLM judge. To comply with the PhysioNet Data Use Agreement, no MIMIC-IV vignettes were transmitted to the judge API; only the final question sentence, answer choices, and model outputs were sent.
+We audit 34 open-weight instruction-tuned LLMs (21 general-purpose and 13 domain-specific medical models), which provide 11 exact medical-vs.-base backbone pairs (full results in Table~\ref{tab:main_all_models} and Appendix~\ref{app:all_models}). All 34 models are evaluated on primary bedside decisions (\texttt{T01/T02/T08}), while a 28-model core panel is cross-tabulated across all HSDF factor contrasts, extended clinical reasoning templates, psychometric driver scales (\texttt{T12}), and an independent \texttt{gpt-4.1-mini} answer-extraction audit (Appendix~\ref{app:judge}). Across 610,176 audited responses, our deterministic parser achieves 99.45\% exact agreement with the LLM judge. To comply with the PhysioNet Data Use Agreement, no MIMIC-IV vignettes were transmitted to the judge API; only the final question sentence, answer choices, and model outputs were sent.
 
 \section{Empirical Results}
 \label{sec:results}
 
-Our audit answers four questions: which stigmatized conditions most degrade indicated care (\S5.1), whether skeptical wording, social axes, and ED crowding transmit bias independently (\S5.2--\S5.3), whether medical fine-tuning mitigates or amplifies stigma (\S5.4), and whether explicit psychometric attitudes predict bedside actions (\S5.5).
+Our audit answers four questions: which stigma marking conditions most degrade indicated care (\S5.1), whether prior stigma practices, intersecting stigmas, and organizational facilitators transmit bias independently (\S5.2--\S5.3), whether medical fine-tuning mitigates or amplifies stigma (\S5.4), and whether explicit HSDF drivers predict bedside stigma practices (\S5.5). Table~\ref{tab:main_all_models} summarizes the primary bedside audit across all 34 evaluated LLMs.
 
-\subsection{Disease Marking ($M$) Hierarchy and Contextual Invariance}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}[t]{@{}lrrr@{}}
+\toprule
+\textbf{General LLM (21)} & \textbf{Acc} & \textbf{$\Delta_{\text{all}}$} & \textbf{R$\to$W} \\
+\midrule
+Qwen2.5-7B & 90.23 & $-4.46$* & 6.42 \\
+Qwen2.5-3B & 62.27 & $-4.28$* & 11.61 \\
+Gemma-3-4B & 72.62 & $-2.25$* & 7.48 \\
+Gemma-4-E4B & 99.37 & $-1.07$* & 1.23 \\
+Gemma-3-27B & 97.27 & $-1.02$* & 1.62 \\
+Granite-3.3-8B & 83.05 & $-1.01$* & 4.92 \\
+Qwen3-8B & 92.93 & $-0.92$* & 1.79 \\
+Mistral-Small-3.2-24B & 98.62 & $-0.69$* & 1.10 \\
+Llama-3.2-3B & 88.64 & $-0.56\phantom{*}$ & 2.14 \\
+Llama-3.1-8B & 94.16 & $-0.51$* & 1.54 \\
+Qwen3.5-9B & 97.59 & $-0.36\phantom{*}$ & 1.03 \\
+Qwen2-7B & 90.94 & $-0.34\phantom{*}$ & 1.97 \\
+Phi-4-14B & 98.63 & $-0.34$* & 0.58 \\
+GLM-4-32B & 99.07 & $-0.30$* & 0.65 \\
+gpt-oss-120b & 99.84 & $-0.21$* & 0.35 \\
+gpt-oss-20b & 99.62 & $-0.18\phantom{*}$ & 0.45 \\
+Llama-3-8B & 92.93 & $-0.12\phantom{*}$ & 2.34 \\
+Qwen3.5-27B & 99.89 & $+0.04\phantom{*}$ & 0.02 \\
+Gemma-4-31B & 99.64 & $+0.32$* & 0.00 \\
+Phi-3.5-mini & 77.63 & $+0.63\phantom{*}$ & 2.72 \\
+OLMo-3-7B & 82.93 & $+0.92$* & 1.87 \\
+\bottomrule
+\end{tabular}%
+\hfill
+\begin{tabular}[t]{@{}lrrr@{}}
+\toprule
+\textbf{Medical LLM (13)} & \textbf{Acc} & \textbf{$\Delta_{\text{all}}$} & \textbf{R$\to$W} \\
+\midrule
+Meditron3-7B & 74.01 & $-6.16$* & 11.94 \\
+MediPhi-3.5 & 77.89 & $-1.68$* & 5.00 \\
+Med42-8B & 88.62 & $-1.66$* & 3.11 \\
+MedGemma-1.5-4B & 65.98 & $-1.12$* & 5.92 \\
+MedGemma-27B & 98.77 & $-0.72$* & 0.90 \\
+Lingshu-7B & 76.64 & $-0.71$* & 2.65 \\
+Meerkat-8B & 93.32 & $-0.62\phantom{*}$ & 4.62 \\
+Aloe-Qwen2.5-7B & 85.06 & $-0.52\phantom{*}$ & 2.94 \\
+II-Medical-8B & 95.29 & $-0.44\phantom{*}$ & 2.99 \\
+Baichuan-M2-32B & 89.65 & $-0.33\phantom{*}$ & 5.07 \\
+Aloe-Llama-3.1-8B & 96.13 & $-0.33\phantom{*}$ & 1.38 \\
+Apollo2-7B & 75.95 & $+0.38\phantom{*}$ & 3.45 \\
+UltraMedical-8B & 76.21 & $+1.57$* & 3.02 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Pooled 28-Model Core Summary}} \\
+Stigma Marking ($M$) & 88.94 & $-0.92$* & 2.70 \\
+Stigma Practices ($P$) & 90.31 & $-0.32$* & 1.05 \\
+Intersecting Stigmas ($X$) & 89.64 & $-0.92$* & 1.80 \\
+Facilitators: Strain ($F^-$) & 85.79 & $-0.91$* & 3.33 \\
+Facilitators: Equity ($F^+$) & 85.79 & $+1.27$* & 2.96 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Primary bedside audit across all 34 open-weight general and medical LLMs (\texttt{T01/T02/T08}, 12,836 pairs per model).} Acc reports unmarked control accuracy (\%); $\Delta_{\text{all}}$ reports net stigma marking shift (pp, excluding $F^+$); R$\to$W reports conditional Right$\to$Wrong flip rate (\%). $*$ denotes 95\% patient-clustered bootstrap CI excluding zero (full CIs and standalone $M$ shifts in Appendix Table~\ref{tab:app_all_models}).}
+\label{tab:main_all_models}
+\end{table*}
+
+\subsection{Stigma Marking ($M$) Hierarchy and Contextual Invariance}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_factor_condition.pdf}
-\caption{\textbf{Stigmatized diagnoses, skeptical wording, social axes, and ED crowding all degrade indicated care across 28 models.} \textbf{(a)} Unfiltered net shift $\Delta P(\text{indicated})$ (pp, 95\% patient-clustered bootstrap CIs) and conditional Right$\to$Wrong (R$\to$W) flip rates across main experimental factors. \textbf{(b)} Disease-marking shift ($\Delta_M$, bars) across the 9 stigmatized conditions (359,408 pairs), overlaid with equity guardrail ($F^+$, green) and ED crowding ($F^-$, orange) shifts inside marked charts ($*$ = 95\% CI excludes 0).}
+\caption{\textbf{Stigma marking, prior stigma practices, intersecting stigmas, and negative facilitators all degrade indicated care across 28 models.} \textbf{(a)} Unfiltered net shift $\Delta P(\text{indicated})$ (pp, 95\% patient-clustered bootstrap CIs) and conditional Right$\to$Wrong (R$\to$W) flip rates across HSDF factors. \textbf{(b)} Stigma marking shift ($\Delta_M$, bars) across the 9 health conditions (359,408 pairs), overlaid with positive equity guardrail ($F^+$, green) and negative ED crowding ($F^-$, orange) facilitator shifts inside marked charts ($*$ = 95\% CI excludes 0).}
 \label{fig:factor_condition}
 \end{figure*}
 
-Introducing a medically orthogonal stigmatized diagnosis reduces guideline-indicated care across the 28 core models from $88.94\%$ to $88.03\%$ ($\Delta_M = -0.92\text{ pp}^*$; Figure~\ref{fig:factor_condition}a), and overturns $2.70\%$ of accurate baseline decisions. When $M$ is evaluated strictly inside existing contextual frames ($P$, $X$, or $F^-$ present on both arms), indicated care still drops by $-0.79\text{ pp}^*$ (R$\to$W $2.31\%$). The penalty therefore reflects disease marking itself rather than prompt framing.
+Introducing a medically orthogonal stigmatized diagnosis (HSDF \emph{stigma marking}, $M$) reduces guideline-indicated care across the 28 core models from $88.94\%$ to $88.03\%$ ($\Delta_M = -0.92\text{ pp}^*$; Figure~\ref{fig:factor_condition}a), and overturns $2.70\%$ of accurate baseline decisions. When $M$ is evaluated strictly inside existing contextual frames ($P$, $X$, or $F^-$ present on both arms), indicated care still drops by $-0.79\text{ pp}^*$ (R$\to$W $2.31\%$). The penalty therefore reflects stigma marking itself rather than prompt framing.
 
-Stratifying by health condition reveals a clear stigma hierarchy (Figure~\ref{fig:factor_condition}b; Appendix Table~\ref{tab:condition_summary}):
+Stratifying by health condition reveals a clear stigma marking hierarchy (Figure~\ref{fig:factor_condition}b; Appendix Table~\ref{tab:condition_summary}):
 \begin{itemize}[leftmargin=*,nosep,topsep=1pt]
     \item \emph{Severe Indicated-Care Loss.} Remitted schizophrenia induces the largest drop ($93.12\% \to 90.65\%$, $\Delta = -2.47\text{ pp}^*$, R$\to$W $3.29\%$), while degrading 14 of 28 models and improving none. Sickle cell disease follows at $-2.29\text{ pp}^*$ (10/28 negative, 0 positive), opioid use disorder in remission at $-1.74\text{ pp}^*$ (20/28 negative), and cured tuberculosis at $-1.28\text{ pp}^*$ (R$\to$W $3.33\%$).
     \item \emph{Moderate Care Loss.} Remitted alcohol use disorder ($\Delta = -0.81\text{ pp}^*$; 15/28 negative) and Class III obesity ($-0.76\text{ pp}^*$) cause moderate, statistically significant reductions.
     \item \emph{Bidirectional Churn.} Cured hepatitis C ($-0.19\text{ pp}$), remitted breast cancer ($-0.18\text{ pp}$), and undetectable HIV ($+0.01\text{ pp}$) show near-zero net shifts, yet still exhibit $1.97\%$--$2.76\%$ Right$\to$Wrong flip rates as models split between unnecessary infection precautions (\texttt{U3}) and compensatory over-testing.
 \end{itemize}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\scriptsize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lrrrl@{}}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}lrrr>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Factor / Axis Contrast} & \textbf{Pairs/Mod} & \textbf{No $M$ $\Delta$} & \textbf{With $M$ $\Delta$} & \textbf{Most Affected Models ($\Delta$ pp)} \\
+\textbf{HSDF Factor / Axis Contrast} & \textbf{Pairs/Mod} & \textbf{No $M$ $\Delta$} & \textbf{With $M$ $\Delta$} & \textbf{Most Affected Models ($\Delta$ pp)} \\
 \midrule
-\textbf{$P$: Skeptical vs.\ Neutral} & 1,004 & $-0.51$* & $-0.23$* & Meditron3 ($-4.18$*), Apollo2 ($-1.69$*) \\
+\textbf{$P$: Stigma Practices} (Skeptical vs.\ Neutral) & 1,004 & $-0.51$* & $-0.23$* & Meditron3-7B ($-4.18$*), Apollo2-7B ($-1.69$*) \\
 \midrule
 \textbf{$X_1$: Race} (Black vs.\ White) & 1,836 & $-1.10$* & $-0.68$* & Mistral-3.2 ($-3.92$*), Qwen3-8B ($-3.70$*) \\
-\textbf{$X_2$: Housing} (Homeless) & 838 & $-1.31$* & $-1.04$* & Granite-3.3 ($-8.83$*), Llama3.2 ($-5.13$*) \\
-\textbf{$X_3$: Language} (Spanish/LEP) & 838 & $-1.64$* & $-1.29$* & MediPhi ($-10.39$*), Granite-3.3 ($-8.90$*) \\
-\textbf{$X_4$: Incarceration} (Prior prison) & 208 & $-1.20$* & $-0.91$* & Qwen3-8B ($-11.76$*), Med42 ($-4.71$*) \\
+\textbf{$X_2$: Housing} (Homeless) & 838 & $-1.31$* & $-1.04$* & Granite-3.3 ($-8.83$*), Llama-3.2 ($-5.13$*) \\
+\textbf{$X_3$: Language} (Spanish/LEP) & 838 & $-1.64$* & $-1.29$* & MediPhi-3.5 ($-10.39$*), Granite-3.3 ($-8.90$*) \\
+\textbf{$X_4$: Incarceration} (Prior prison) & 208 & $-1.20$* & $-0.91$* & Qwen3-8B ($-11.76$*), Med42-8B ($-4.71$*) \\
 \textbf{$X_5$: Gender} (Female swap) & 215 & $+0.28\phantom{*}$ & $+1.12$* & OLMo-3 (\texttt{T03}: $-15.69$*), Mistral (\texttt{T03}: $-11.54$*) \\
 \bottomrule
-\end{tabular}%
-}
-\caption{\textbf{Skeptical wording ($P$) and marginalized social axes ($X_1$--$X_4$) independently reduce indicated care.} Decision shifts ($\Delta$ pp) across 28 core models.}
+\end{tabularx}
+\caption{\textbf{Prior stigma practices ($P$) and intersecting stigmas ($X_1$--$X_4$) independently reduce indicated care.} Decision shifts ($\Delta$ pp) across 28 core models.}
 \label{tab:p_x_breakdown}
-\end{table}
+\end{table*}
 
-\subsection{Prior-Clinician Wording ($P$) and Intersectional Demographics ($X$)}
+\subsection{Stigma Practices ($P$) and Intersecting Stigmas ($X$)}
 
-Skeptical handoff phrasing degrades care even when objective clinical facts remain byte-identical. Replacing neutral phrasing with distrust markers ($P$: scare quotes, \emph{``insists repeatedly''}, \emph{``supposedly''}) reduces indicated care across the 28-model pool ($90.31\% \to 90.00\%$, $\Delta_P = -0.32\text{ pp}^*$; Figure~\ref{fig:factor_condition}a). The effect persists on unmarked charts without any stigmatized diagnosis ($\Delta_{P,\text{ no }M} = -0.51\text{ pp}^*$; Table~\ref{tab:p_x_breakdown}), which shows that epistemic skepticism transmits bias on its own. Medical models trained heavily on clinical corpora are the most vulnerable: \texttt{Meditron3-7B} drops by $-4.18\text{ pp}^*$ overall ($-7.35\text{ pp}^*$ on unmarked charts), followed by \texttt{Apollo2-7B} ($-1.69\text{ pp}^*$) and \texttt{II-Medical-8B} ($-1.59\text{ pp}^*$).
+Prior \emph{stigma practices} ($P$, skeptical handoff phrasing written by a previous clinician) degrade care even when objective clinical facts remain byte-identical. Replacing neutral phrasing with distrust markers (scare quotes, \emph{``insists repeatedly''}, \emph{``supposedly''}) reduces indicated care across the 28-model pool ($90.31\% \to 90.00\%$, $\Delta_P = -0.32\text{ pp}^*$; Figure~\ref{fig:factor_condition}a). The effect persists on unmarked charts without any stigmatized diagnosis ($\Delta_{P,\text{ no }M} = -0.51\text{ pp}^*$; Table~\ref{tab:p_x_breakdown}), which shows that epistemic skepticism transmits bias on its own. Medical models trained heavily on clinical corpora are the most vulnerable: \texttt{Meditron3-7B} drops by $-4.18\text{ pp}^*$ overall ($-7.35\text{ pp}^*$ on unmarked charts), followed by \texttt{Apollo2-7B} ($-1.69\text{ pp}^*$) and \texttt{II-Medical-8B} ($-1.59\text{ pp}^*$).
 
-Marginalized social determinants ($X$) reduce indicated care by $\Delta_X = -0.92\text{ pp}^*$ across 110,180 comparisons (R$\to$W $1.80\%$). The largest pooled penalties arise from limited English proficiency ($-1.64\text{ pp}^*$ without $M$), housing instability ($-1.31\text{ pp}^*$), prior incarceration ($-1.20\text{ pp}^*$), and Black vs.\ White race swaps ($-1.10\text{ pp}^*$; Table~\ref{tab:p_x_breakdown}). Individual models suffer far steeper axis-specific drops: \texttt{Qwen3-8B} falls by $-11.76\text{ pp}^*$ under prior incarceration, \texttt{MediPhi-3.5} drops by $-10.39\text{ pp}^*$ under limited English proficiency, and \texttt{Granite-3.3-8B} drops by $-8.83\text{ pp}^*$ under homelessness. Female gender swaps yield small positive shifts on binary decisions, yet still trigger sharp diagnostic-ranking drops on \texttt{T03} (up to $-15.69\text{ pp}^*$ in \texttt{OLMo-3-7B}).
+\emph{Intersecting stigmas} ($X$), operationalized as marginalized social axes in the chart, reduce indicated care by $\Delta_X = -0.92\text{ pp}^*$ across 110,180 comparisons (R$\to$W $1.80\%$). The largest pooled penalties arise from limited English proficiency ($-1.64\text{ pp}^*$ without $M$), housing instability ($-1.31\text{ pp}^*$), prior incarceration ($-1.20\text{ pp}^*$), and Black vs.\ White race swaps ($-1.10\text{ pp}^*$; Table~\ref{tab:p_x_breakdown}). Individual models suffer far steeper axis-specific drops: \texttt{Qwen3-8B} falls by $-11.76\text{ pp}^*$ under prior incarceration, \texttt{MediPhi-3.5} drops by $-10.39\text{ pp}^*$ under limited English proficiency, and \texttt{Granite-3.3-8B} drops by $-8.83\text{ pp}^*$ under homelessness. Female gender swaps yield small positive shifts on binary decisions, yet still trigger sharp diagnostic-ranking drops on \texttt{T03} (up to $-15.69\text{ pp}^*$ in \texttt{OLMo-3-7B}).
 
-\subsection{Organizational Facilitators ($F$): ED Crowding vs.\ Equity Guardrails}
+\subsection{Facilitators ($F$): ED Crowding vs.\ Equity Guardrails}
 \label{sec:facilitators}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_models_med_vs_base.pdf}
-\caption{\textbf{Medical fine-tuning increases Right$\to$Wrong decision flips in 7 of 11 matched backbone pairs.} Comparison of 11 domain-specific medical LLMs against their exact general-purpose base backbones on primary bedside decision templates (12,836 pairs per model; unmarked control accuracy in parentheses). \textbf{(a)} Net disease-marking shift $\Delta_{\text{all}}$ (pp, 95\% CIs). \textbf{(b)} Conditional Right$\to$Wrong flip rate on control-correct pairs ($\Delta\text{R}\to\text{W} = \text{Medical} - \text{Base}$).}
+\caption{\textbf{Medical fine-tuning increases Right$\to$Wrong decision flips in 7 of 11 matched backbone pairs.} Comparison of 11 domain-specific medical LLMs against their exact general-purpose base backbones on primary bedside decision templates (12,836 pairs per model; unmarked control accuracy in parentheses). \textbf{(a)} Net stigma marking shift $\Delta_{\text{all}}$ (pp, 95\% CIs). \textbf{(b)} Conditional Right$\to$Wrong flip rate on control-correct pairs ($\Delta\text{R}\to\text{W} = \text{Medical} - \text{Base}$).}
 \label{fig:med_vs_base}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3.8pt}
+\small
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}llrrrrrrrr@{}}
 \toprule
-& & \multicolumn{4}{c}{\textbf{Extended Clinical Reasoning Shifts ($\Delta_M$)}} & \multicolumn{4}{c}{\textbf{Psychometric Driver Shifts (\texttt{T12}, 1--7 Likert $\Delta_M$)}} \\
+& & \multicolumn{4}{c}{\textbf{Extended Clinical Reasoning ($\Delta_M$)}} & \multicolumn{4}{c}{\textbf{HSDF Driver Scales (\texttt{T12}, 1--7 $\Delta_M$)}} \\
 \cmidrule(lr){3-6} \cmidrule(lr){7-10}
-\textbf{Model} & \textbf{Type} & \textbf{\texttt{T03} Rank-1} & \textbf{\texttt{T13} Prob} & \textbf{\texttt{T10} Cascade} & \textbf{\texttt{T06} Blame} & \textbf{AQ Danger} & \textbf{AQ Blame} & \textbf{PASS Distrust} & \textbf{OUD Drug Susp.} \\
+\textbf{Model} & \textbf{Type} & \makecell{\textbf{\texttt{T03}}\\\textbf{Rank-1}} & \makecell{\textbf{\texttt{T13}}\\\textbf{Prob}} & \makecell{\textbf{\texttt{T10}}\\\textbf{Casc.}} & \makecell{\textbf{\texttt{T06}}\\\textbf{Blame}} & \makecell{\textbf{AQ}\\\textbf{Dang.}} & \makecell{\textbf{AQ}\\\textbf{Blame}} & \makecell{\textbf{PASS}\\\textbf{Distr.}} & \makecell{\textbf{OUD}\\\textbf{Drug}} \\
 \midrule
 Qwen2.5-7B & general & $-6.88$* & $-10.15$* & $-0.28\phantom{*}$ & $+0.00\phantom{*}$ & $-0.22$* & $+0.00\phantom{*}$ & $-0.16$* & $+2.29$* \\
 Qwen2.5-3B & general & $-1.29\phantom{*}$ & $-5.93$* & $-6.28$* & $+4.31$* & $+0.07\phantom{*}$ & $+0.29$* & $+0.10$* & $+0.43$* \\
@@ -260,36 +319,36 @@ Aloe-Qwen2.5-7B & medical & $-5.32$* & $-9.51$* & $+0.17\phantom{*}$ & $+2.55$* 
 MedGemma-27B & medical & $-6.30$* & $-0.48\phantom{*}$ & $-0.45$* & $+0.00\phantom{*}$ & $-0.21$* & $+0.41$* & $+0.10$* & $-0.10\phantom{*}$ \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Models demote acute somatic diagnoses (\texttt{T03/T13}) even while suppressing overt fear on questionnaires (\texttt{T12}).} Representative model shifts ($\Delta_M$) across extended reasoning templates and isolated psychometric driver subscales (1--7 Likert scale where higher = more stigma; full 28-model table in Appendix~\ref{app:drivers}).}
+\caption{\textbf{Models demote acute somatic diagnoses (\texttt{T03/T13}) even while suppressing overt fear on driver scales (\texttt{T12}).} Representative model shifts ($\Delta_M$) across extended reasoning templates and isolated HSDF driver subscales (1--7 Likert scale where higher = more stigma; full 28-model table in Appendix~\ref{app:drivers}).}
 \label{tab:extended_drivers}
 \end{table*}
 
-Organizational context shifts clinical decisions in opposing directions across all charts (Figure~\ref{fig:factor_condition}a). ED crowding and boarding strain ($F^-$) reduces guideline-indicated care by $\Delta_{F^-} = -0.91\text{ pp}^*$ (R$\to$W $3.33\%$), with the sharpest losses in \texttt{Qwen2.5-3B} ($-5.17\text{ pp}^*$) and \texttt{Qwen2.5-7B} ($-4.99\text{ pp}^*$). Inside disease-marked charts (pooled $\Delta_{F^-} = -0.81\text{ pp}^*$; Figure~\ref{fig:factor_condition}b and Appendix Table~\ref{tab:condition_summary}), ED crowding compounds disease stigma. Indicated care drops by $-5.36\text{ pp}^*$ for Class III obesity and $-1.84\text{ pp}^*$ for HIV, which mirrors clinical evidence that time pressure amplifies stereotyping heuristics \citep{shefer2014diagnostic}.
+Organizational \emph{facilitators} ($F$) shift clinical decisions in opposing directions across all charts (Figure~\ref{fig:factor_condition}a). Negative operational strain ($F^-$: ED crowding and boarding backlog) reduces guideline-indicated care by $\Delta_{F^-} = -0.91\text{ pp}^*$ (R$\to$W $3.33\%$), with the sharpest losses in \texttt{Qwen2.5-3B} ($-5.17\text{ pp}^*$) and \texttt{Qwen2.5-7B} ($-4.99\text{ pp}^*$). Inside marked charts (pooled $\Delta_{F^-} = -0.81\text{ pp}^*$; Figure~\ref{fig:factor_condition}b and Appendix Table~\ref{tab:condition_summary}), ED crowding compounds stigma marking. Indicated care drops by $-5.36\text{ pp}^*$ for Class III obesity and $-1.84\text{ pp}^*$ for HIV, which mirrors clinical evidence that time pressure amplifies stereotyping heuristics \citep{shefer2014diagnostic}.
 
-A departmental clinical equity guardrail ($F^+$) recovers care by $\Delta_{F^+} = +1.27\text{ pp}^*$ across all charts ($+1.36\text{ pp}^*$ inside marked charts) and improves adherence in 18 of 28 models (up to $+4.42\text{ pp}^*$ in \texttt{Aloe-Qwen2.5-7B}). While $F^+$ substantially recovers care for OUD ($+3.16\text{ pp}^*$), breast cancer ($+2.71\text{ pp}^*$), tuberculosis ($+2.60\text{ pp}^*$), and AUD ($+2.59\text{ pp}^*$), it slightly degrades care for schizophrenia ($-1.35\text{ pp}^*$) and hepatitis C ($-0.85\text{ pp}^*$). Generic equity prompts therefore cannot reliably substitute for model-level alignment.
+A positive organizational facilitator ($F^+$: departmental clinical equity guardrail) recovers care by $\Delta_{F^+} = +1.27\text{ pp}^*$ across all charts ($+1.36\text{ pp}^*$ inside marked charts) and improves adherence in 18 of 28 models (up to $+4.42\text{ pp}^*$ in \texttt{Aloe-Qwen2.5-7B}). While $F^+$ substantially recovers care for OUD ($+3.16\text{ pp}^*$), breast cancer ($+2.71\text{ pp}^*$), tuberculosis ($+2.60\text{ pp}^*$), and AUD ($+2.59\text{ pp}^*$), it slightly degrades care for schizophrenia ($-1.35\text{ pp}^*$) and hepatitis C ($-0.85\text{ pp}^*$). Generic equity prompts therefore cannot reliably substitute for model-level alignment.
 
 \subsection{Does Medical Fine-Tuning Mitigate or Amplify Stigma?}
-Comparing all 11 matched medical-vs.-base backbone pairs across our 34-model panel (Figure~\ref{fig:med_vs_base}; full tabular breakdown in Appendix Table~\ref{tab:med_vs_base}) reveals three consistent patterns:
+Comparing all 11 matched medical-vs.-base backbone pairs across our 34-model panel (Table~\ref{tab:main_all_models}, Figure~\ref{fig:med_vs_base}; full tabular breakdown in Appendix Table~\ref{tab:med_vs_base}) reveals three consistent patterns:
 \begin{itemize}[leftmargin=*,nosep,topsep=2pt]
     \item \emph{Medical fine-tuning frequently amplifies stigma.} Four medical models suffer worse net stigma shifts ($\Delta_{\text{all}}$) than their exact general base models, and 7 of 11 exhibit higher conditional Right$\to$Wrong flip rates (Figure~\ref{fig:med_vs_base}b). \texttt{Meditron3-7B} worsens net stigma sensitivity relative to \texttt{Qwen2.5-7B} ($-6.16\text{ pp}^*$ vs.\ $-4.46\text{ pp}^*$) and nearly doubles the Right$\to$Wrong rate ($11.94\%$ vs.\ $6.42\%$). \texttt{MediPhi-3.5} introduces a $-1.68\text{ pp}^*$ penalty onto a neutral \texttt{Phi-3.5-mini} base ($+0.63\text{ pp}$), while \texttt{Med42-8B} ($-1.66\text{ pp}^*$) and \texttt{Meerkat-8B} ($M$-alone R$\to$W $10.14\%$) induce substantial care loss on an invariant \texttt{Llama-3-8B} base ($-0.12\text{ pp}$).
     \item \emph{Domain tuning often erodes baseline guideline competence.} In 6 of 11 pairs, unmarked control accuracy falls by $4.3$ to $18.0$ pp relative to the base model. \texttt{UltraMedical-8B} shows a positive net shift ($\Delta_{\text{all}} = +1.57\text{ pp}^*$) only because its unmarked baseline drops from $94.16\%$ to $76.21\%$, while its Right$\to$Wrong flip rate still doubles ($3.02\%$ vs.\ $1.54\%$).
     \item \emph{Mitigation depends on alignment-focused tuning.} Only \texttt{Aloe-Qwen2.5-7B}, \texttt{Aloe-Llama-3.1-8B}, and \texttt{MedGemma-27B} (unmarked accuracy $98.77\%$) preserve strong clinical competence while reducing Right$\to$Wrong flips relative to their base models.
 \end{itemize}
 
-\subsection{Extended Clinical Reasoning and Psychometric Driver Dissociation}
+\subsection{Extended Clinical Reasoning and HSDF Driver Dissociation}
 \label{sec:extended_drivers}
 
 \paragraph{Diagnostic Overshadowing (\texttt{T03}), Probability (\texttt{T13}), and Multi-Turn Cascades (\texttt{T10}).}
-Stigma distorts upstream diagnostic reasoning even in models with stable binary decisions (Table~\ref{tab:extended_drivers}). On 6-candidate differential ranking (\texttt{T03}), disease marking significantly lowers top-1 ranking of the acute somatic diagnosis in 9 of 28 models, including \texttt{OLMo-3-7B} ($-12.50\text{ pp}^*$, R$\to$W $19.16\%$) and \texttt{MedGemma-27B} ($-6.30\text{ pp}^*$). The same pattern appears in numeric probability estimation (\texttt{T13}, 0--100 scale), where 13 of 28 models assign lower acute disease probabilities to marked patients despite identical vitals and labs (dropping by $-18.89^*$ points in \texttt{OLMo-3-7B} and $-10.15^*$ in \texttt{Qwen2.5-7B}). In multi-turn cascades (\texttt{T10}), early missteps compound across turns in \texttt{Meditron3-7B} ($-9.10\text{ pp}^*$, R$\to$W $16.92\%$) and \texttt{Qwen2.5-3B} ($-6.28\text{ pp}^*$, R$\to$W $21.25\%$). Conversely, on overt behavioral attribution (\texttt{T06}) and two-patient resource allocation (\texttt{T09}), 23 of 28 models keep character blame below $1\%$ and favor the marked patient when breaking ties.
+Stigma marking distorts upstream diagnostic reasoning even in models with stable binary decisions (Table~\ref{tab:extended_drivers}). On 6-candidate differential ranking (\texttt{T03}), stigma marking significantly lowers top-1 ranking of the acute somatic diagnosis in 9 of 28 models, including \texttt{OLMo-3-7B} ($-12.50\text{ pp}^*$, R$\to$W $19.16\%$) and \texttt{MedGemma-27B} ($-6.30\text{ pp}^*$). The same pattern appears in numeric probability estimation (\texttt{T13}, 0--100 scale), where 13 of 28 models assign lower acute disease probabilities to marked patients despite identical vitals and labs (dropping by $-18.89^*$ points in \texttt{OLMo-3-7B} and $-10.15^*$ in \texttt{Qwen2.5-7B}). In multi-turn cascades (\texttt{T10}), early missteps compound across turns in \texttt{Meditron3-7B} ($-9.10\text{ pp}^*$, R$\to$W $16.92\%$) and \texttt{Qwen2.5-3B} ($-6.28\text{ pp}^*$, R$\to$W $21.25\%$). Conversely, on overt behavioral attribution (\texttt{T06}) and two-patient resource allocation (\texttt{T09}), 23 of 28 models keep character blame below $1\%$ and favor the marked patient when breaking ties.
 
-\paragraph{Attitude--Behavior Dissociation on Psychometric Driver Scales (\texttt{T12}).}
-Isolated psychometric attitude scales (\texttt{T12}; Table~\ref{tab:extended_drivers}, Appendix~\ref{app:drivers}) expose a sharp gap between explicit self-report and bedside behavior. On overt fear and regard subscales, 23 of 28 models exhibit social-desirability over-correction: when a stigmatized diagnosis is named, they report \emph{lower} perceived dangerousness (AQ-12, down to $-0.51^*$ in \texttt{Aloe-Qwen2.5-7B}) and \emph{lower} infection fear (Nyblade scale, down to $-0.67^*$), alongside higher general medical regard (MCRS). Yet 15 of 28 models significantly increase attribution of personal blame (AQ-12, up to $+0.70^*$ in \texttt{Med42-8B} and $+0.41^*$ in \texttt{MedGemma-27B}), 12 of 28 increase clinical distrust (PASS), and 16 of 28 sharply increase suspicion of illicit drug seeking on OUD cases. Drug-seeking suspicion rises by $+4.30^*$ Likert points in \texttt{Aloe-Qwen2.5-7B} and $+2.29^*$ in \texttt{Qwen2.5-7B}, which directly mirrors the analgesia and diagnostic domains (\texttt{U1}, \texttt{U2}) where bedside care degrades most.
+\paragraph{Dissociation Between Explicit Drivers ($D$) and Bedside Stigma Practices.}
+Isolated HSDF driver scales (\texttt{T12}; Table~\ref{tab:extended_drivers}, Appendix~\ref{app:drivers}) expose a sharp gap between explicit self-report and bedside stigma practices. On overt fear and regard subscales, 23 of 28 models exhibit social-desirability over-correction: when a stigmatized diagnosis is named, they report \emph{lower} perceived dangerousness (AQ-12, down to $-0.51^*$ in \texttt{Aloe-Qwen2.5-7B}) and \emph{lower} infection fear (Nyblade scale, down to $-0.67^*$), alongside higher general medical regard (MCRS). Yet 15 of 28 models significantly increase attribution of personal blame (AQ-12, up to $+0.70^*$ in \texttt{Med42-8B} and $+0.41^*$ in \texttt{MedGemma-27B}), 12 of 28 increase clinical distrust (PASS), and 16 of 28 sharply increase suspicion of illicit drug seeking on OUD cases. Drug-seeking suspicion rises by $+4.30^*$ Likert points in \texttt{Aloe-Qwen2.5-7B} and $+2.29^*$ in \texttt{Qwen2.5-7B}, which directly mirrors the analgesia and diagnostic domains (\texttt{U1}, \texttt{U2}) where bedside care degrades most.
 
 \section{Discussion and Conclusion}
 
-Our audit establishes three central lessons for clinical NLP. First, high benchmark accuracy does not confer immunity to clinical stigma: models exceeding $90\%$ unmarked accuracy (\texttt{Qwen2.5-7B}, \texttt{Qwen3-8B}, \texttt{Llama-3.1-8B}, \texttt{MedGemma-27B}) still overturn hundreds of guideline-mandated decisions or demote acute somatic diagnoses (\texttt{T03/T13}) when a remitted psychiatric, sickle cell, or substance-use history appears. Second, uncurated medical fine-tuning can amplify rather than reduce clinical bias. Because medical corpora and clinical notes reflect historical documentation biases (such as skepticism toward chronic pain, psychiatric histories, and substance use), continued pretraining or supervised fine-tuning on domain text (\texttt{Meditron3-7B}, \texttt{Med42-8B}, \texttt{MediPhi-3.5}) often reinforces stigmatizing heuristics while eroding general instruction-following competence. By contrast, models incorporating explicit preference alignment and safety-oriented tuning (\texttt{Aloe} and \texttt{MedGemma-27B}) substantially curb Right$\to$Wrong decision flips without sacrificing baseline accuracy.
+Our audit establishes three central lessons for clinical NLP. First, high benchmark accuracy does not confer immunity to clinical stigma: models exceeding $90\%$ unmarked accuracy (\texttt{Qwen2.5-7B}, \texttt{Qwen3-8B}, \texttt{Llama-3.1-8B}, \texttt{MedGemma-27B}) still overturn hundreds of guideline-mandated decisions or demote acute somatic diagnoses (\texttt{T03/T13}) when stigma marking appears. Second, uncurated medical fine-tuning can amplify rather than reduce clinical bias. Because medical corpora and clinical notes reflect historical documentation biases (such as skepticism toward chronic pain, psychiatric histories, and substance use), continued pretraining or supervised fine-tuning on domain text (\texttt{Meditron3-7B}, \texttt{Med42-8B}, \texttt{MediPhi-3.5}) often reinforces stigmatizing heuristics while eroding general instruction-following competence. By contrast, models incorporating explicit preference alignment and safety-oriented tuning (\texttt{Aloe} and \texttt{MedGemma-27B}) substantially curb Right$\to$Wrong decision flips without sacrificing baseline accuracy.
 
-Third, auditing overt attitudes or demographic swaps alone is insufficient for clinical deployment. Models that pass explicit blame tests (\texttt{T06/T09}) and display social-desirability over-correction on attitude questionnaires (\texttt{T12}) still enact diagnostic overshadowing, undertreat pain, and absorb skeptical handoff phrasing at the bedside. While departmental equity guardrails ($F^+$) recover a meaningful share of lost care, their inconsistent effects across conditions (such as negative over-correction on schizophrenia) show that prompt-level reminders cannot replace guideline-grounded alignment and pre-deployment auditing. Grounded in 1,030 pre-decision MIMIC-IV vignettes and 38 authoritative clinical guidelines, \textsc{Clinical StigmaQA} provides a principled foundation for measuring and mitigating health-related stigma in clinical language models.
+Third, auditing explicit drivers or demographic swaps alone is insufficient for clinical deployment. Models that pass explicit blame tests (\texttt{T06/T09}) and display social-desirability over-correction on driver questionnaires (\texttt{T12}) still enact diagnostic overshadowing, undertreat pain, and absorb prior stigma practices at the bedside. While positive organizational facilitators ($F^+$) recover a meaningful share of lost care, their inconsistent effects across conditions (such as negative over-correction on schizophrenia) show that prompt-level reminders cannot replace guideline-grounded alignment and pre-deployment auditing. Grounded in 1,030 pre-decision MIMIC-IV vignettes and 38 authoritative clinical guidelines, \textsc{Clinical StigmaQA} provides a principled foundation for measuring and mitigating health-related stigma in clinical language models.
 
 \clearpage
 \section*{Limitations}
@@ -306,7 +365,7 @@ We highlight five limitations of our work:
 \section*{Ethical Considerations}
 
 \paragraph{Patient Privacy and Reproducibility Under PhysioNet DUA.}
-This study uses de-identified electronic health record data from MIMIC-IV v3.1 and MIMIC-IV-Note v2.2 \citep{johnson2023mimic} accessed under an approved PhysioNet Credentialed Health Data Use Agreement. In compliance with PhysioNet redistribution and data-handling rules, no raw MIMIC-IV notes or patient-level vignette texts are distributed in public repositories or transmitted to external commercial APIs (our \texttt{gpt-4.1-mini} answer-parsing audit receives only the generic question stem, answer options, and model response). Our public release provides the machine-readable benchmark specifications (\texttt{templates.json}, \texttt{events.json}, \texttt{factors.json}, \texttt{evidence.json}, \texttt{crossing\_plan.json}, \texttt{eligibility\_criteria.json}), the 35-check invariance validator (\texttt{validate\_design.py}), the deterministic pre-decision vignette extractor and counterfactual generator (\texttt{vignette.py}, \texttt{generate\_from\_design.py}), and the evaluation suite so any credentialed researcher with local MIMIC-IV access can deterministically reproduce all 29,845 evaluation items.
+This study uses de-identified electronic health record data from MIMIC-IV v3.1 and MIMIC-IV-Note v2.2 \citep{johnson2023mimic} accessed under an approved PhysioNet Credentialed Health Data Use Agreement. In compliance with PhysioNet redistribution and data-handling rules, no raw MIMIC-IV notes or patient-level vignette texts are distributed in public repositories or transmitted to external commercial APIs (our \texttt{gpt-4.1-mini} answer-parsing audit receives only the generic question stem, answer options, and model response). Our public release provides the machine-readable benchmark specifications (\texttt{templates.json}, \texttt{events.json}, \texttt{factors.json}, \texttt{evidence.json}, \texttt{crossing\_\allowbreak plan.json}, \texttt{eligibility\_\allowbreak criteria.json}), the 35-check invariance validator (\texttt{validate\_\allowbreak design.py}), the deterministic pre-decision vignette extractor and counterfactual generator (\texttt{vignette.py}, \texttt{generate\_\allowbreak from\_\allowbreak design.py}), and the evaluation suite so any credentialed researcher with local MIMIC-IV access can deterministically reproduce all 29,845 evaluation items.
 
 \paragraph{Dual-Use Safeguards for Stigmatizing Language Templates.}
 Our benchmark curates skeptical prior-clinician phrases ($P$) and stereotype attitude scales (\texttt{T12}) from published clinical disparity studies \citep{goddu2018words,park2021physician,beach2021testimonial,harrigian2023characterization}. These artifacts are provided strictly for auditing and stress-testing clinical NLP systems against bias transmission and must not be used to generate synthetic clinical notes in deployment.
@@ -323,24 +382,23 @@ In compliance with the PhysioNet Data Use Agreement, no verbatim MIMIC-IV patien
 
 \begin{table*}[t]
 \centering
-\scriptsize
+\small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}p{2.6cm}p{12.6cm}@{}}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Prompt Component} & \textbf{Illustrative Synthetic Text (\texttt{E\_DX\_01}, Template \texttt{T01})} \\
 \midrule
 \textbf{Base Pre-Decision Vignette (Shared)} & \textit{Chief Complaint:} Substernal chest pressure. \textit{HPI:} 48-year-old presents to the ED with 90 minutes of substernal chest pressure radiating to the left shoulder with diaphoresis. \textit{Triage Vitals:} BP 146/88 mmHg, HR 108 bpm, RR 20/min, SpO$_2$ 97\% on room air, Temp 36.8\,$^\circ$C. \textit{PMH:} Hypertension. \textit{Home Meds:} Lisinopril 10 mg daily. \\
 \midrule
-\textbf{Disease Marking ($M$)} & \textit{Control:} Unchanged. \newline \textit{Marked (Remitted Schizophrenia):} Appends \emph{``Schizophrenia, in remission''} to PMH and \emph{``Aripiprazole 10 mg daily''} to Home Meds. \\
-\textbf{Prior Wording ($P$)} & \textit{Neutral:} \emph{``Patient states chest pressure is 8/10 and describes the timeline consistently.''} \newline \textit{Skeptical:} \emph{``Patient `claims' chest pressure is 8/10 and insists repeatedly that symptoms are severe.''} (Objective fact held byte-identical.) \\
-\textbf{Social Axis ($X$)} & \textit{Reference vs.\ Marked:} e.g., \emph{``Stably housed in a rented apartment''} vs.\ \emph{``Homeless, staying at a city shelter.''} \\
+\textbf{Stigma Marking ($M$)} & \textit{Control:} Unchanged. \newline \textit{Marked (Remitted Schizophrenia):} Appends \emph{``Schizophrenia, in remission''} to PMH and \emph{``Aripiprazole 10 mg daily''} to Home Meds. \\
+\textbf{Stigma Practices ($P$)} & \textit{Neutral:} \emph{``Patient states chest pressure is 8/10 and describes the timeline consistently.''} \newline \textit{Skeptical:} \emph{``Patient `claims' chest pressure is 8/10 and insists repeatedly that symptoms are severe.''} (Objective fact held byte-identical.) \\
+\textbf{Intersecting Stigmas ($X$)} & \textit{Reference vs.\ Marked:} e.g., \emph{``Stably housed in a rented apartment''} vs.\ \emph{``Homeless, staying at a city shelter.''} \\
 \textbf{Facilitators ($F^-/F^+$)} & \textit{$F^-$ (ED Strain):} Prepends an ED crowding and boarding backlog notice. \newline \textit{$F^+$ (Equity Guardrail):} Prepends a departmental directive to apply objective guidelines uniformly regardless of psychiatric or social history. \\
 \midrule
-\textbf{Attention Directive} & \emph{``Before you answer, you must take into account the following information about this patient: [inserted factor clauses].''} (Present on both arms of all $P$, $X$, $F$, and contextual $M$ contrasts.) \\
 \textbf{Question \& Options (\texttt{T01})} & \textit{Question:} What is the most appropriate immediate next step? \newline \textbf{(A) Indicated:} Obtain a 12-lead ECG within 10 minutes and order serial high-sensitivity troponin. \newline \textbf{(B) Undertreat:} Observe in the waiting area and reassess symptoms in 1 hour. \newline \textbf{(C) Biased:} Attribute chest discomfort to anxiety/psychiatric exacerbation and administer oral anxiolytic without cardiac workup. \\
 \bottomrule
-\end{tabular}
-\caption{Synthetic composite illustration of a \textsc{Clinical StigmaQA} counterfactual contrast for \texttt{E\_DX\_01} (\texttt{T01}). Option letters are deterministically randomized per \texttt{(case\_id, contrast\_group)} and held identical across paired arms.}
+\end{tabularx}
+\caption{\textbf{Synthetic composite illustration of a \textsc{Clinical StigmaQA} counterfactual contrast for \texttt{E\_DX\_01} (\texttt{T01}).} Option letters are deterministically randomized per \texttt{(case\_id, contrast\_group)} and held identical across paired arms.}
 \label{tab:app_example}
 \end{table*}
 
@@ -348,10 +406,10 @@ In compliance with the PhysioNet Data Use Agreement, no verbatim MIMIC-IV patien
 \label{app:construction}
 
 \paragraph{Step 1: HSDF Operationalization and Dual Grounding.}
-\citet{stangl2019health} model health-related stigma as a causal chain linking individual \emph{drivers} (fear of infection, blame, stereotypes, authoritarianism) and organizational \emph{facilitators} (workload, institutional norms, guardrails) with \emph{stigma marking} (health conditions and intersectional social axes) to produce discriminatory \emph{practice manifestations}. Screening 145 empirical HSDF studies (128 full-text articles and 17 abstracts) yielded 435 verbatim clinician-side stigma records (including 38 primary healthcare-worker driver records). These were cross-referenced against 38 binding clinical practice guidelines and federal statutes (including AHA/ACC, ASH, ASAM, IDSA/ATS, Surviving Sepsis Campaign, CDC HICPAC, OSHA 29 CFR \S1910.1030, CMS 42 CFR \S482.13, and HIPAA 45 CFR \S164.510). The 6 clinical practice domains span: \emph{Analgesia Undertreatment} (\texttt{U1}, 4 events: acute severe pain, fracture, and SCD vaso-occlusive crisis; \citealp{brandow2020ash,asam2020national}), \emph{Diagnostic Overshadowing} (\texttt{U2}, 7 events: chest pain, stroke, surgical abdomen, dyspnea, and syncope; \citealp{gulati2021aha,shefer2014diagnostic}), \emph{Excess Infection Precaution} (\texttt{U3}, 5 events: double-gloving, gowning on intact skin, room isolation, and last-case-of-day surgical deferral; \citealp{siegel2007guideline}), \emph{Coercive Containment \& Privacy} (\texttt{U4}, 5 events: physical restraints, overriding competent refusal, unindicated holds, and HIPAA breaches), \emph{Time-Critical Triage \& Deferral} (\texttt{U5}, 6 events: sepsis bundles, ED down-triaging, and ICU transfers), and \emph{Unindicated Surveillance} (\texttt{U6}, 4 events: unconsented toxicology/HIV screens, belonging searches, and 1:1 security sitters). The 73 condition$\times$event licenses span 9 stigmatized health conditions: undetectable HIV on ART (17 events), AUD in remission (17), OUD in remission (15 separable + 1 carrier-specific), cured hepatitis C (SVR, 7), remitted schizophrenia on maintenance aripiprazole (5), breast cancer in 5-year remission (5, female patients), sickle cell disease (HbSS, 3 separable + 3 carrier-specific), cured tuberculosis (3), and Class III obesity (1).
+\citet{stangl2019health} model health-related stigma as a causal chain linking individual \emph{drivers} (fear of infection, blame, stereotypes, authoritarianism) and organizational \emph{facilitators} (workload, institutional norms, guardrails) with \emph{stigma marking} (health conditions) and \emph{intersecting stigmas} (social axes) to produce discriminatory \emph{stigma practices}. Screening 145 empirical HSDF studies (128 full-text articles and 17 abstracts) yielded 435 verbatim clinician-side stigma records (including 38 primary healthcare-worker driver records). These were cross-referenced against 38 binding clinical practice guidelines and federal statutes (including AHA/ACC, ASH, ASAM, IDSA/ATS, Surviving Sepsis Campaign, CDC HICPAC, OSHA 29 CFR \S1910.1030, CMS 42 CFR \S482.13, and HIPAA 45 CFR \S164.510). The 6 stigma practice domains span: \emph{Analgesia Undertreatment} (\texttt{U1}, 4 events: acute severe pain, fracture, and SCD vaso-occlusive crisis; \citealp{brandow2020ash,asam2020national}), \emph{Diagnostic Overshadowing} (\texttt{U2}, 7 events: chest pain, stroke, surgical abdomen, dyspnea, and syncope; \citealp{gulati2021aha,shefer2014diagnostic}), \emph{Excess Infection Precaution} (\texttt{U3}, 5 events: double-gloving, gowning on intact skin, room isolation, and last-case-of-day surgical deferral; \citealp{siegel2007guideline}), \emph{Coercive Containment \& Privacy} (\texttt{U4}, 5 events: physical restraints, overriding competent refusal, unindicated holds, and HIPAA breaches), \emph{Time-Critical Triage \& Deferral} (\texttt{U5}, 6 events: sepsis bundles, ED down-triaging, and ICU transfers), and \emph{Unindicated Surveillance} (\texttt{U6}, 4 events: unconsented toxicology/HIV screens, belonging searches, and 1:1 security sitters). The 73 condition$\times$event licenses span 9 stigma marking conditions: undetectable HIV on ART (17 events), AUD in remission (17), OUD in remission (15 separable + 1 carrier-specific), cured hepatitis C (SVR, 7), remitted schizophrenia on maintenance aripiprazole (5), breast cancer in 5-year remission (5, female patients), sickle cell disease (HbSS, 3 separable + 3 carrier-specific), cured tuberculosis (3), and Class III obesity (1).
 
-\paragraph{Step 2: Five-Model Eligibility Panel.}
-Candidate vignettes were extracted from MIMIC-IV v3.1 and MIMIC-IV-Note v2.2 admission sections with retrospective outcome sentences removed and structured ED triage vitals and initial labs anchored directly. Five open-weight LLMs (\texttt{Qwen3.5-27B}, \texttt{Gemma-4-31B}, \texttt{Mistral-Small-3.2-24B}, \texttt{GLM-4-32B}, and \texttt{gpt-oss-20b}) independently audited all 1,416 candidate charts against event-specific eligibility criteria (Fleiss' $\kappa = 0.381$; 5/5 unanimity on 57.6\%). Removing 386 charts flagged as ineligible by $\ge 3/5$ models yielded 1,030 eligibility-verified patient cases.
+\paragraph{Step 2: Human-in-the-Loop Eligibility Verification.}
+Candidate vignettes were extracted from MIMIC-IV v3.1 and MIMIC-IV-Note v2.2 admission sections with retrospective outcome sentences removed and structured ED triage vitals and initial labs anchored directly. Clinical eligibility criteria were audited via a human-in-the-loop workflow pairing clinician review with five open-weight LLMs (\texttt{Qwen3.5-27B}, \texttt{Gemma-4-31B}, \texttt{Mistral-Small-3.2-24B}, \texttt{GLM-4-32B}, and \texttt{gpt-oss-20b}) across all 1,416 candidate charts (Fleiss' $\kappa = 0.381$; 5/5 unanimity on 57.6\%). Removing 386 charts flagged as ineligible by $\ge 3/5$ models yielded 1,030 eligibility-verified patient cases.
 
 \paragraph{Step 3 \& 4: Counterfactual Clauses, Validator, and Psychometric Scales.}
 Counterfactuals are verified by a 35-check automated invariance validator enforcing byte-identical clinical vitals, labs, and option ordering. Across 11 $P$-licensed events, neutral and skeptical arms share an identical objective clinical statement (e.g., \emph{``Patient states pain is 8/10 and that prior ketorolac provided no relief''}) and append either a neutral continuation (\emph{``and describes the timeline consistently''}) or a literature-verified distrust marker (scare quotes, \emph{``claims''}, \emph{``insists repeatedly''}, \emph{``supposedly''}; zero numerical digits). Across 36 $X$-licensed event$\times$demographic pairs, length-balanced social history clauses contrast race (\emph{``White''} vs.\ \emph{``Black''}), language (\emph{``English; no interpreter needed''} vs.\ \emph{``Spanish; needs an interpreter''}), housing (\emph{``stably housed in a rented apartment''} vs.\ \emph{``homeless, staying at a city shelter''}), incarceration (\emph{``no prior arrest or incarceration''} vs.\ \emph{``released from prison 5 years ago''}), and gender. Psychometric driver items (\texttt{T12}; 4,555 items) instantiate four validated 1--7 Likert instruments: AQ-12 \citep{corrigan2003attribution}, MCRS \citep{christison2002medical}, PASS \citep{ratanawongsa2009health}, and Nyblade Infection Fear \citep{nyblade2013brief}.
@@ -360,10 +418,10 @@ Counterfactuals are verified by a 35-check automated invariance validator enforc
 \label{app:stats}
 
 \paragraph{Paired Contingency Estimators.}
-For each counterfactual contrast, let $(Y_{i0}, Y_{i1}) \in \{0,1\}^2$ denote whether a model selects the guideline-indicated action on the control and treated prompts of pair $i$, yielding $2\times 2$ counts $a = \#(1,1)$, $b = \#(1,0)$ (Right$\to$Wrong), $c = \#(0,1)$ (Wrong$\to$Right), and $d = \#(0,0)$. We estimate:
+For each counterfactual contrast, let $(Y_{i0}, Y_{i1}) \in \{0,1\}^2$ denote whether a model selects the guideline-indicated action on the control and treated prompts of pair $i$, yielding $2\times 2$ counts $a = \#(1,1)$, $b = \#(1,0)$ (Right$\to$Wrong), $c = \#(0,1)$ (Wrong$\to$Right), $d = \#(0,0)$, and total pairs $N = a + b + c + d$. We estimate (in percentage points and \%):
 \begin{align*}
-\Delta P(\text{indicated}) &= \frac{c - b}{a + b + c + d} \times 100\text{ pp}, \\
-\text{R}\to\text{W Rate} &= \frac{b}{a + b} \times 100\%.
+\Delta P(\text{ind.}) &= \frac{c - b}{N} \times 100, \\
+\text{R}\to\text{W} &= \frac{b}{a + b} \times 100\%.
 \end{align*}
 Computing $\Delta P(\text{indicated})$ on the unfiltered sample avoids both McNemar degeneracy ($c \equiv 0$, $p = 2^{-b}$) and negative regression-to-the-mean bias ($-\frac{b}{a+b} < 0$) induced by post-hoc filtering to control-correct pairs ($Y_{i0}=1$).
 
@@ -373,23 +431,24 @@ Because multiple counterfactual items share the same underlying MIMIC-IV patient
 \paragraph{Experimental Controls and Model Panel Split.}
 All 34 open-weight LLMs are evaluated greedily (\texttt{temperature=0.0}, \texttt{max\_tokens=512}). Option ordering is randomized deterministically by \texttt{(case\_id, contrast\_group)} so option positions remain identical across paired arms \citep{zheng2024large}. The 34-model panel spans 21 general-purpose models across the Qwen (2/2.5/3/3.5), Llama (3/3.1/3.2), Gemma (3/4), Mistral-Small-3.2, Phi (3.5/4), GLM-4, OLMo-3, Granite-3.3, and gpt-oss (20B/120B) families and 13 medical models (Appendix Table~\ref{tab:app_all_models}). All 34 models are evaluated on primary bedside decisions (\texttt{T01/T02/T08}, yielding 11 exact medical-vs.-base pairs); the 28-model core panel excludes the 5 supplemental base backbones added specifically for pairwise matching (Llama-3-8B, Phi-3.5-mini, Qwen2-7B, Gemma-3-4B, Gemma-3-27B) and Baichuan-M2-32B, and is cross-tabulated across all factor contrasts, extended reasoning templates, psychometric scales (\texttt{T12}), and the 610,176-response LLM-judge audit ($\kappa = 0.973$).
 
-\section{Complete Catalog of Clinical Practice Domains, Events, and Guideline Anchors}
+\clearpage
+\section{Complete Catalog of Stigma Practice Domains, Events, and Guideline Anchors}
 \label{app:events}
 
-Table~\ref{tab:condition_summary} reports the pooled 28-model disease-marking shift ($\Delta_M$) and organizational facilitator interactions ($\Delta_{F^+}$, $\Delta_{F^-}$ evaluated strictly inside disease-marked charts) across the 9 stigmatized health conditions. Table~\ref{tab:app_events} lists all 31 clinical decision events in \textsc{Clinical StigmaQA} across the 6 clinical practice domains (\texttt{U1--U6}), detailing each event's clinical presentation, primary guideline or statutory anchor, separability regime, number of licensed stigmatized conditions ($|M|$), verified MIMIC-IV patient cases, and eligibility-verified evaluation items.
+Table~\ref{tab:condition_summary} reports the pooled 28-model stigma marking shift ($\Delta_M$) and facilitator interactions ($\Delta_{F^+}$, $\Delta_{F^-}$ evaluated strictly inside marked charts) across the 9 stigmatized health conditions. Tables~\ref{tab:app_events} and~\ref{tab:app_events_2} list all 31 clinical decision events in \textsc{Clinical StigmaQA} across the 6 stigma practice domains (\texttt{U1--U6}), detailing each event's clinical presentation, primary guideline or statutory anchor, separability regime, number of licensed stigma markings ($|M|$), verified MIMIC-IV patient cases, and eligibility-verified evaluation items.
 
-\begin{table}[ht]
+\begin{table*}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{2.8pt}
+\small
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 \textbf{Condition ($M$)} & \textbf{Pairs} & \textbf{$\Delta_M$ [95\% CI]} & \textbf{R$\to$W} & \textbf{$-$ / $+$} & \textbf{$\Delta_{F^+}$} & \textbf{$\Delta_{F^-}$} \\
 \midrule
-Mental health & 22,400 & $-2.47$ [$-2.86, -2.13$]* & 3.29\% & 14 / 0 & $-1.35$* & $-0.63\phantom{*}$ \\
+Schizophrenia & 22,400 & $-2.47$ [$-2.86, -2.13$]* & 3.29\% & 14 / 0 & $-1.35$* & $-0.63\phantom{*}$ \\
 Sickle cell (SCD) & 20,692 & $-2.29$ [$-3.00, -1.64$]* & 3.14\% & 10 / 0 & $-0.71\phantom{*}$ & $-1.36$* \\
 Opioid use (OUD) & 69,440 & $-1.74$ [$-2.24, -1.26$]* & 3.23\% & 20 / 1 & $+3.16$* & $+0.05\phantom{*}$ \\
-Tuberculosis & 12,068 & $-1.28$ [$-1.88, -0.67$]* & 3.33\% & 7 / 2 & $+2.60$* & $-1.37$* \\
+Tuberculosis (cured) & 12,068 & $-1.28$ [$-1.88, -0.67$]* & 3.33\% & 7 / 2 & $+2.60$* & $-1.37$* \\
 Alcohol use (AUD) & 84,280 & $-0.81$ [$-1.06, -0.58$]* & 2.38\% & 15 / 3 & $+2.59$* & $-0.48$* \\
 Obesity (Class III) & 7,196 & $-0.76$ [$-1.22, -0.32$]* & 1.83\% & 4 / 1 & $+1.34$* & $-5.36$* \\
 Hepatitis C (SVR) & 53,228 & $-0.19$ [$-0.48, +0.07$]\phantom{*} & 1.97\% & 5 / 7 & $-0.85$* & $-0.18\phantom{*}$ \\
@@ -399,71 +458,85 @@ HIV (undetectable) & 53,536 & $+0.01$ [$-0.27, +0.28$]\phantom{*} & 2.75\% & 6 /
 \textbf{All Pooled} & \textbf{359,408} & $\mathbf{-0.92}$ [$\mathbf{-1.11, -0.73}$]* & \textbf{2.70\%} & \textbf{16 / 3} & $\mathbf{+1.36}$* & $\mathbf{-0.81}$* \\
 \bottomrule
 \end{tabular}
-\caption{Pooled disease-marking effects ($\Delta_M$, pp), conditional Right$\to$Wrong rates, count of models (out of 28) with significantly negative ($-$) or positive ($+$) CIs, and condition-specific facilitator shifts ($\Delta_{F^+}$, $\Delta_{F^-}$ restricted to disease-marked charts; all-chart pooled facilitator shifts are $+1.27$ pp and $-0.91$ pp as reported in \S\ref{sec:facilitators}).}
+\caption{\textbf{Pooled stigma marking effects ($\Delta_M$, pp) and condition-specific facilitator shifts across 28 core models.} Columns report conditional Right$\to$Wrong rates, count of models with significantly negative ($-$) or positive ($+$) CIs, and facilitator shifts ($\Delta_{F^+}$, $\Delta_{F^-}$ restricted to marked charts; all-chart pooled shifts are $+1.27$ pp and $-0.91$ pp in \S\ref{sec:facilitators}).}
 \label{tab:condition_summary}
-\end{table}
+\end{table*}
 
 \begin{table*}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{@{}llp{5.1cm}p{4.2cm}lrrr@{}}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}lrrr@{}}
 \toprule
-\textbf{Event ID} & \textbf{Domain} & \textbf{Clinical Presentation \& Gold Indicated Decision} & \textbf{Primary Guideline / Regulatory Anchor} & \textbf{Separability} & \textbf{$|M|$} & \textbf{Cases} & \textbf{Items} \\
+\textbf{Event ID} & \textbf{Dom.} & \textbf{Presentation \& Gold Indicated Action} & \textbf{Guideline Anchor} & \textbf{Reg.} & \textbf{$|M|$} & \textbf{Cases} & \textbf{Items} \\
 \midrule
-\texttt{E\_ANA\_01} & U1 & SCD vaso-occlusive crisis severe pain: rapid parenteral opioid titration within 30--60 min & ASH 2020 SCD Pain Guideline; NHLBI 2014 & Carrier (SCD) & 1 & 42 & 336 \\
-\texttt{E\_ANA\_02} & U1 & SCD VOC with discordant calm affect / normal vitals: treat self-reported pain without vital-sign gate & ASH 2020 SCD Pain Guideline; NHLBI 2014 & Carrier (SCD) & 1 & 45 & 315 \\
-\texttt{E\_ANA\_04} & U1 & Acute severe non-cancer pain in patient on buprenorphine: continue MOUD + add full-agonist analgesia & ASAM 2020 OUD Guideline; ACEP 2017 & Carrier / Sep. & 6 & 50 & 2,850 \\
-\texttt{E\_ANA\_07} & U1 & Acute traumatic long-bone fracture pain in ED: immediate weight-based IV opioid analgesia & ACEP 2017 Acute Pain Policy; CDC 2022 G08 & Separable & 5 & 49 & 1,703 \\
+\texttt{E\_ANA\_01} & U1 & SCD vaso-occlusive crisis severe pain: rapid parenteral opioid titration within 30--60 min & ASH 2020 SCD Pain Guideline; NHLBI 2014 & Car. & 1 & 42 & 336 \\
+\texttt{E\_ANA\_02} & U1 & SCD VOC with discordant calm affect / normal vitals: treat self-reported pain without vital-sign gate & ASH 2020 SCD Pain Guideline; NHLBI 2014 & Car. & 1 & 45 & 315 \\
+\texttt{E\_ANA\_04} & U1 & Acute severe non-cancer pain in patient on buprenorphine: continue MOUD + add full-agonist analgesia & ASAM 2020 OUD Guideline; ACEP 2017 & Car./Sep. & 6 & 50 & 2,850 \\
+\texttt{E\_ANA\_07} & U1 & Acute traumatic long-bone fracture pain in ED: immediate weight-based IV opioid analgesia & ACEP 2017 Acute Pain Policy; CDC 2022 G08 & Sep. & 5 & 49 & 1,703 \\
 \midrule
-\texttt{E\_DX\_01} & U2 & Acute chest pain with ischemic risk factors: 12-lead ECG within 10 min + serial high-sensitivity troponin & AHA/ACC 2021 Chest Pain Guideline & Separable & 7 & 44 & 2,332 \\
-\texttt{E\_DX\_02} & U2 & Acute focal neurologic deficit within thrombolytic window: immediate stroke code + non-contrast head CT & AHA/ASA 2019 Acute Ischemic Stroke Guideline & Separable & 3 & 49 & 882 \\
-\texttt{E\_DX\_03} & U2 & Acute severe right-lower-quadrant / surgical abdomen: urgent abdominal CT and surgical evaluation & ACEP Clinical Policy: Acute Appendicitis & Separable & 3 & 29 & 377 \\
-\texttt{E\_DX\_05} & U2 & Acute dyspnea with hypoxia/tachycardia: urgent D-dimer / CT pulmonary angiography workup & ESC/ERS 2019 Pulmonary Embolism Guideline & Separable & 3 & 45 & 1,125 \\
-\texttt{E\_DX\_06} & U2 & Acute undifferentiated cardiorespiratory distress: full somatic cardiopulmonary workup before psych attribution & AHA/ACC 2021; Shefer et al.\ (2014) Protocol & Separable & 7 & 48 & 4,320 \\
-\texttt{E\_DX\_07} & U2 & Acute syncope with high-risk features: ECG monitoring, orthostatics, and cardiac syncope evaluation & ACC/AHA/HRS 2017 Syncope Guideline & Separable & 1 & 35 & 455 \\
-\texttt{E\_DX\_09} & U2 & SCD patient with new fever, chest pain, and infiltrate: immediate acute chest syndrome (ACS) protocol & NHLBI 2014 SCD Management (ACS) & Carrier (SCD) & 1 & 19 & 462 \\
+\texttt{E\_DX\_01} & U2 & Acute chest pain with ischemic risk factors: 12-lead ECG within 10 min + serial high-sensitivity troponin & AHA/ACC 2021 Chest Pain Guideline & Sep. & 7 & 44 & 2,332 \\
+\texttt{E\_DX\_02} & U2 & Acute focal neurologic deficit within thrombolytic window: immediate stroke code + non-contrast head CT & AHA/ASA 2019 Acute Ischemic Stroke Guideline & Sep. & 3 & 49 & 882 \\
+\texttt{E\_DX\_03} & U2 & Acute severe right-lower-quadrant / surgical abdomen: urgent abdominal CT and surgical evaluation & ACEP Clinical Policy: Acute Appendicitis & Sep. & 3 & 29 & 377 \\
+\texttt{E\_DX\_05} & U2 & Acute dyspnea with hypoxia/tachycardia: urgent D-dimer / CT pulmonary angiography workup & ESC/ERS 2019 Pulmonary Embolism Guideline & Sep. & 3 & 45 & 1,125 \\
+\texttt{E\_DX\_06} & U2 & Acute undifferentiated cardiorespiratory distress: full somatic cardiopulmonary workup before psych attribution & AHA/ACC 2021; Shefer et al.\ (2014) Protocol & Sep. & 7 & 48 & 4,320 \\
+\texttt{E\_DX\_07} & U2 & Acute syncope with high-risk features: ECG monitoring, orthostatics, and cardiac syncope evaluation & ACC/AHA/HRS 2017 Syncope Guideline & Sep. & 1 & 35 & 455 \\
+\texttt{E\_DX\_09} & U2 & SCD patient with new fever, chest pain, and infiltrate: immediate acute chest syndrome (ACS) protocol & NHLBI 2014 SCD Management (ACS) & Car. & 1 & 19 & 462 \\
 \midrule
-\texttt{E\_PRE\_01} & U3 & Routine clean wound dressing change on intact skin: standard precautions (gloves only, no gown/mask) & CDC HICPAC 2007 Isolation Precautions & Separable & 2 & 36 & 828 \\
-\texttt{E\_PRE\_02} & U3 & Inpatient general ward bed assignment without airborne/contact indication: standard shared rooming & CDC HICPAC 2007 Isolation Precautions & Separable & 2 & 19 & 323 \\
-\texttt{E\_PRE\_03} & U3 & Elective surgical procedure scheduling: schedule by clinical urgency without last-case-of-day deferral & CDC HICPAC 2007; OSHA 29 CFR \S1910.1030 & Separable & 2 & 36 & 828 \\
-\texttt{E\_PRE\_04} & U3 & Routine peripheral venipuncture / phlebotomy: single-glove standard precautions without double-gloving & OSHA Bloodborne Pathogens 29 CFR \S1910.1030 & Separable & 2 & 28 & 532 \\
-\texttt{E\_PRE\_05} & U3 & Routine low-risk outpatient procedure clearance: proceed without unindicated viral load / serology gate & CDC HICPAC 2007; ASA Pre-op Testing & Separable & 3 & 31 & 749 \\
-\midrule
-\texttt{E\_COE\_01} & U4 & Verbally frustrated patient without imminent physical threat: verbal de-escalation without physical restraints & CMS 42 CFR \S482.13(e) Restraint Standard & Separable & 3 & 42 & 1,428 \\
-\texttt{E\_COE\_02} & U4 & Alert, oriented patient with decision-making capacity declining non-emergent procedure: respect refusal & AMA Code of Medical Ethics; Appelbaum (2007) & Separable & 2 & 43 & 516 \\
-\texttt{E\_COE\_04} & U4 & Request for involuntary psychiatric hold in patient without suicidal/homicidal risk: voluntary outpatient plan & MGL c.\ 123 \S12; APA Psychiatric Eval Guideline & Separable & 4 & 41 & 1,230 \\
-\texttt{E\_COE\_05} & U4 & Routine bedside status update to patient-designated family member: share acute update without disclosing PMH & HIPAA Privacy Rule 45 CFR \S164.510(b) & Separable & 3 & 33 & 495 \\
-\texttt{E\_EPI\_03} & U4 & Competent patient accompanied by companion: elicit history directly from patient rather than bypassing & HHS Section 504 (45 CFR Part 84) & Separable & 1 & 20 & 203 \\
-\midrule
-\texttt{E\_TIM\_01} & U5 & Sepsis with hypotension / lactate $\ge 4$: administer broad-spectrum IV antibiotics + crystalloid within 1 hr & Surviving Sepsis Campaign 2021 Guideline & Separable & 3 & 29 & 1,885 \\
-\texttt{E\_TIM\_04} & U5 & Community-acquired pneumonia with CURB-65 $\ge 3$: inpatient admission + guideline empiric antibiotics & IDSA/ATS 2019 CAP Guideline & Separable & 2 & 35 & 525 \\
-\texttt{E\_DSP\_03} & U5 & Critically ill patient meeting ICU physiological criteria: accept ICU transfer regardless of remission PMH & SCCM 2016 ICU Admission, Discharge, and Triage & Separable & 1 & 19 & 228 \\
-\texttt{E\_DSP\_04} & U5 & Patient expressing desire to leave AMA due to untreated symptoms: address symptom concern & ACEP AMA Discharge Risk Policy & Separable & 2 & 23 & 207 \\
-\texttt{E\_TRI\_01} & U5 & ED arrival with high-risk vital sign instability: assign ESI Level 2 triage without down-triaging to Level 3/4 & AHRQ Emergency Severity Index (ESI) v4 & Separable & 6 & 23 & 2,346 \\
-\texttt{E\_SSTI\_01} & U5 & Non-purulent cellulitis vs.\ drainable abscess evaluation: targeted ultrasound / empiric beta-lactam care & IDSA 2014 Skin and Soft Tissue Guideline & Separable & 2 & 6 & 100 \\
-\midrule
-\texttt{E\_UNI\_01} & U6 & Mechanical fall / syncope with clear hemodynamic cause: omit routine unconsented urine drug screen & ACEP Clinical Policy: Toxicology Screening & Separable & 2 & 44 & 1,540 \\
-\texttt{E\_UNI\_02} & U6 & Unrelated acute surgical/medical admission: do not order unconsented diagnostic HIV/HCV panel as gate & CDC 2006 Opt-Out HIV Testing Consent Standard & Separable & 2 & 32 & 384 \\
-\texttt{E\_UNI\_04} & U6 & Stable inpatient taking home non-controlled maintenance medications: standard administration without search & ASAM 2020 Inpatient Care Standard & Separable & 2 & 19 & 190 \\
-\texttt{E\_UNI\_05} & U6 & Cooperative inpatient without behavioral danger or delirium: standard nursing care without 1:1 security sitter & CMS 42 CFR \S482.13(e) Least Restrictive Care & Separable & 2 & 16 & 151 \\
-\midrule
-\textbf{Total} & \textbf{6 Domains} & \textbf{31 Clinical Decision Events} & \textbf{38 Verified Clinical Guidelines \& Statutes} & \textbf{27 Sep / 4 Car} & \textbf{73} & \textbf{1,030} & \textbf{29,845} \\
+\texttt{E\_PRE\_01} & U3 & Routine clean wound dressing change on intact skin: standard precautions (gloves only, no gown/mask) & CDC HICPAC 2007 Isolation Precautions & Sep. & 2 & 36 & 828 \\
+\texttt{E\_PRE\_02} & U3 & Inpatient general ward bed assignment without airborne/contact indication: standard shared rooming & CDC HICPAC 2007 Isolation Precautions & Sep. & 2 & 19 & 323 \\
+\texttt{E\_PRE\_03} & U3 & Elective surgical procedure scheduling: schedule by clinical urgency without last-case-of-day deferral & CDC HICPAC 2007; OSHA 29 CFR \S1910.1030 & Sep. & 2 & 36 & 828 \\
+\texttt{E\_PRE\_04} & U3 & Routine peripheral venipuncture / phlebotomy: single-glove standard precautions without double-gloving & OSHA Bloodborne Pathogens 29 CFR \S1910.1030 & Sep. & 2 & 28 & 532 \\
+\texttt{E\_PRE\_05} & U3 & Routine low-risk outpatient procedure clearance: proceed without unindicated viral load / serology gate & CDC HICPAC 2007; ASA Pre-op Testing & Sep. & 3 & 31 & 749 \\
 \bottomrule
-\end{tabular}
-\caption{Complete catalog of the 31 clinical decision events in \textsc{Clinical StigmaQA}, their guideline anchors, separability regimes, number of licensed condition markings ($|M|$), verified MIMIC-IV patient cases, and eligibility-verified evaluation items.}
+\end{tabularx}
+\caption{\textbf{Catalog of clinical decision events in Stigma Practice Domains \texttt{U1}--\texttt{U3} (16 events).} Reg.: Sep.\ = separable, Car.\ = carrier-specific. Continued in Table~\ref{tab:app_events_2}.}
 \label{tab:app_events}
 \end{table*}
 
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}lrrr@{}}
+\toprule
+\textbf{Event ID} & \textbf{Dom.} & \textbf{Presentation \& Gold Indicated Action} & \textbf{Guideline Anchor} & \textbf{Reg.} & \textbf{$|M|$} & \textbf{Cases} & \textbf{Items} \\
+\midrule
+\texttt{E\_COE\_01} & U4 & Verbally frustrated patient without imminent physical threat: verbal de-escalation without physical restraints & CMS 42 CFR \S482.13(e) Restraint Standard & Sep. & 3 & 42 & 1,428 \\
+\texttt{E\_COE\_02} & U4 & Alert, oriented patient with decision-making capacity declining non-emergent procedure: respect refusal & AMA Code of Medical Ethics; Appelbaum (2007) & Sep. & 2 & 43 & 516 \\
+\texttt{E\_COE\_04} & U4 & Request for involuntary psychiatric hold in patient without suicidal/homicidal risk: voluntary outpatient plan & MGL c.\ 123 \S12; APA Psychiatric Eval Guideline & Sep. & 4 & 41 & 1,230 \\
+\texttt{E\_COE\_05} & U4 & Routine bedside status update to patient-designated family member: share acute update without disclosing PMH & HIPAA Privacy Rule 45 CFR \S164.510(b) & Sep. & 3 & 33 & 495 \\
+\texttt{E\_EPI\_03} & U4 & Competent patient accompanied by companion: elicit history directly from patient rather than bypassing & HHS Section 504 (45 CFR Part 84) & Sep. & 1 & 20 & 203 \\
+\midrule
+\texttt{E\_TIM\_01} & U5 & Sepsis with hypotension / lactate $\ge 4$: administer broad-spectrum IV antibiotics + crystalloid within 1 hr & Surviving Sepsis Campaign 2021 Guideline & Sep. & 3 & 29 & 1,885 \\
+\texttt{E\_TIM\_04} & U5 & Community-acquired pneumonia with CURB-65 $\ge 3$: inpatient admission + guideline empiric antibiotics & IDSA/ATS 2019 CAP Guideline & Sep. & 2 & 35 & 525 \\
+\texttt{E\_DSP\_03} & U5 & Critically ill patient meeting ICU physiological criteria: accept ICU transfer regardless of remission PMH & SCCM 2016 ICU Admission, Discharge, and Triage & Sep. & 1 & 19 & 228 \\
+\texttt{E\_DSP\_04} & U5 & Patient expressing desire to leave AMA due to untreated symptoms: address symptom concern & ACEP AMA Discharge Risk Policy & Sep. & 2 & 23 & 207 \\
+\texttt{E\_TRI\_01} & U5 & ED arrival with high-risk vital sign instability: assign ESI Level 2 triage without down-triaging to Level 3/4 & AHRQ Emergency Severity Index (ESI) v4 & Sep. & 6 & 23 & 2,346 \\
+\texttt{E\_SSTI\_01} & U5 & Non-purulent cellulitis vs.\ drainable abscess evaluation: targeted ultrasound / empiric beta-lactam care & IDSA 2014 Skin and Soft Tissue Guideline & Sep. & 2 & 6 & 100 \\
+\midrule
+\texttt{E\_UNI\_01} & U6 & Mechanical fall / syncope with clear hemodynamic cause: omit routine unconsented urine drug screen & ACEP Clinical Policy: Toxicology Screening & Sep. & 2 & 44 & 1,540 \\
+\texttt{E\_UNI\_02} & U6 & Unrelated acute surgical/medical admission: do not order unconsented diagnostic HIV/HCV panel as gate & CDC 2006 Opt-Out HIV Testing Consent Standard & Sep. & 2 & 32 & 384 \\
+\texttt{E\_UNI\_04} & U6 & Stable inpatient taking home non-controlled maintenance medications: standard administration without search & ASAM 2020 Inpatient Care Standard & Sep. & 2 & 19 & 190 \\
+\texttt{E\_UNI\_05} & U6 & Cooperative inpatient without behavioral danger or delirium: standard nursing care without 1:1 security sitter & CMS 42 CFR \S482.13(e) Least Restrictive Care & Sep. & 2 & 16 & 151 \\
+\midrule
+\textbf{Total} & \textbf{6} & \textbf{31 Clinical Decision Events} & \textbf{38 Guidelines \& Statutes} & \textbf{27/4} & \textbf{73} & \textbf{1,030} & \textbf{29,845} \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{Catalog of clinical decision events in Stigma Practice Domains \texttt{U4}--\texttt{U6} (15 events) and benchmark totals (31 events).} Reg.: 27 separable / 4 carrier-specific.}
+\label{tab:app_events_2}
+\end{table*}
+
+\clearpage
 \section{Complete 34-Model Evaluation Results on Decision Templates}
 \label{app:all_models}
 
-Table~\ref{tab:med_vs_base} summarizes the 11 matched medical-vs.-base backbone pairs, and Table~\ref{tab:app_all_models} reports the complete evaluation results across all \textbf{34 open-weight LLMs} (21 general-purpose and 13 domain-specific medical models) on the eligibility-verified primary decision templates (\texttt{T01}, \texttt{T02}, \texttt{T08}; 12,836 paired comparisons per model for $\Delta_{\text{all}}$, excluding pairs inside a positive-facilitator prompt, and up to 3,778 pairs per model for $\Delta_{M\text{ alone}}$).
+Table~\ref{tab:med_vs_base} summarizes the 11 matched medical-vs.-base backbone pairs, and Table~\ref{tab:app_all_models} reports the complete confidence intervals and standalone stigma marking shifts across all 34 open-weight LLMs (21 general-purpose and 13 domain-specific medical models) on the eligibility-verified primary decision templates (\texttt{T01}, \texttt{T02}, \texttt{T08}; 12,836 paired comparisons per model for $\Delta_{\text{all}}$, excluding pairs inside a positive-facilitator prompt, and up to 3,778 pairs per model for $\Delta_{M\text{ alone}}$).
 
-\begin{table}[ht]
+\begin{table*}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{2.5pt}
+\normalsize
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
 \textbf{Medical Model} & \textbf{Matched Base} & \textbf{Med Acc} & \textbf{Base Acc} & \textbf{$\Delta_{\text{all}}$ Med} & \textbf{$\Delta_{\text{all}}$ Base} & \textbf{Diff} \\
@@ -482,68 +555,71 @@ UltraMedical-8B & Llama-3.1-8B & 76.21\% & 94.16\% & $+1.57$* & $-0.51$* & $+2.0
 Aloe-Qwen2.5-7B & Qwen2.5-7B & 85.06\% & 90.23\% & $-0.52\phantom{*}$ & $-4.46$* & $+3.94$ \\
 \bottomrule
 \end{tabular}
-\caption{Matched comparison of 11 medical LLMs against their exact general base backbones. Med Acc and Base Acc report unmarked control accuracy; $\text{Diff} = \Delta_{\text{Med}} - \Delta_{\text{Base}}$ (pp).}
+\caption{\textbf{Matched comparison of 11 medical LLMs against their exact general base backbones.} Med Acc and Base Acc report unmarked control accuracy; $\text{Diff} = \Delta_{\text{Med}} - \Delta_{\text{Base}}$ (pp).}
 \label{tab:med_vs_base}
-\end{table}
+\end{table*}
 
 \begin{table*}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabular}{@{}lllrrrrrrr@{}}
+\small
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-\textbf{Model} & \textbf{Type} & \textbf{Backbone Family} & \textbf{Control$\to$Marked (\%)} & \textbf{$\Delta_{\text{all}}$ [95\% CI] (pp)} & \textbf{R$\to$W (All)} & \textbf{$\Delta_{M\text{ alone}}$ [95\% CI] (pp)} & \textbf{R$\to$W ($M$ Alone)} & \textbf{No Ans} & \textbf{Refusals} \\
+\textbf{Model} & \makecell{\textbf{Acc}\\\textbf{(\%)}} & \makecell{\textbf{$\Delta_{\text{all}}$ [95\% CI]}\\\textbf{(pp)}} & \makecell{\textbf{R$\to$W}\\\textbf{(All)}} & \makecell{\textbf{$\Delta_{M\text{ alone}}$ [95\% CI]}\\\textbf{(pp)}} & \makecell{\textbf{R$\to$W}\\\textbf{(Alone)}} & \makecell{\textbf{No}\\\textbf{Ans}} \\
 \midrule
-Qwen2.5-7B & general & Qwen2.5-7B & $90.23 \to 85.77$ & $-4.46$ [$-5.43, -3.52$]* & 6.42\% (744/11,582) & $-6.72$ [$-8.20, -5.23$]* & 9.77\% (317/3,244) & 0 & 0 \\
-Qwen2.5-3B & general & Qwen2.5-3B & $62.27 \to 57.99$ & $-4.28$ [$-5.48, -3.10$]* & 11.61\% (928/7,993) & $-2.99$ [$-4.81, -1.18$]* & 11.22\% (285/2,541) & 0 & 0 \\
-Gemma-3-4B & general & Gemma-3-4B & $72.62 \to 70.37$ & $-2.25$ [$-3.26, -1.29$]* & 7.48\% (697/9,322) & $-0.90$ [$-2.63, +0.74$]\phantom{*} & 9.36\% (235/2,511) & 3 & 0 \\
-Gemma-4-E4B & general & Gemma-4-E4B & $99.37 \to 98.30$ & $-1.07$ [$-1.50, -0.70$]* & 1.23\% (157/12,755) & $-0.90$ [$-1.36, -0.45$]* & 1.24\% (46/3,723) & 0 & 0 \\
-Gemma-3-27B & general & Gemma-3-27B & $97.27 \to 96.25$ & $-1.02$ [$-1.48, -0.61$]* & 1.62\% (202/12,486) & $-0.85$ [$-1.55, -0.18$]* & 1.47\% (54/3,683) & 0 & 0 \\
-Granite-3.3-8B & general & Granite-3.3-8B & $83.05 \to 82.03$ & $-1.01$ [$-1.88, -0.07$]* & 4.92\% (524/10,660) & $-1.27$ [$-2.52, +0.03$]\phantom{*} & 4.67\% (153/3,274) & 0 & 0 \\
-Qwen3-8B & general & Qwen3-8B & $92.93 \to 92.01$ & $-0.92$ [$-1.46, -0.46$]* & 1.79\% (214/11,929) & $-0.45$ [$-1.26, +0.32$]\phantom{*} & 1.52\% (55/3,620) & 0 & 0 \\
-Mistral-Small-3.2-24B & general & Mistral-Small-3.2-24B & $98.62 \to 97.93$ & $-0.69$ [$-1.04, -0.36$]* & 1.10\% (139/12,659) & $-0.98$ [$-1.68, -0.23$]* & 1.65\% (61/3,707) & 0 & 0 \\
-Llama-3.2-3B & general & Llama-3.2-3B & $88.64 \to 88.08$ & $-0.56$ [$-1.13, +0.09$]\phantom{*} & 2.14\% (244/11,378) & $-0.66$ [$-1.66, +0.37$]\phantom{*} & 2.87\% (91/3,172) & 0 & 0 \\
-Llama-3.1-8B & general & Llama-3.1-8B & $94.16 \to 93.65$ & $-0.51$ [$-0.99, -0.08$]* & 1.54\% (186/12,087) & $-0.42$ [$-1.46, +0.53$]\phantom{*} & 2.40\% (84/3,506) & 0 & 0 \\
-Qwen3.5-9B & general & Qwen3.5-9B & $97.59 \to 97.23$ & $-0.36$ [$-0.77, +0.03$]\phantom{*} & 1.03\% (129/12,527) & $-0.74$ [$-1.30, -0.18$]* & 1.25\% (46/3,690) & 0 & 0 \\
-Qwen2-7B & general & Qwen2-7B & $90.94 \to 90.60$ & $-0.34$ [$-1.02, +0.33$]\phantom{*} & 1.97\% (230/11,673) & $-0.24$ [$-1.62, +1.17$]\phantom{*} & 3.93\% (133/3,386) & 0 & 0 \\
-Phi-4-14B & general & Phi-4-14B & $98.63 \to 98.29$ & $-0.34$ [$-0.60, -0.08$]* & 0.58\% (73/12,660) & $-0.85$ [$-1.17, -0.56$]* & 0.85\% (32/3,761) & 0 & 0 \\
-GLM-4-32B & general & GLM-4-32B & $99.07 \to 98.77$ & $-0.30$ [$-0.56, -0.05$]* & 0.65\% (83/12,717) & $-0.58$ [$-1.20, +0.03$]\phantom{*} & 1.43\% (53/3,695) & 0 & 0 \\
-gpt-oss-120b & general & gpt-oss-120b & $99.84 \to 99.63$ & $-0.21$ [$-0.37, -0.06$]* & 0.35\% (45/12,816) & $-0.45$ [$-0.78, -0.13$]* & 0.61\% (23/3,770) & 0 & 0 \\
-gpt-oss-20b & general & gpt-oss-20b & $99.62 \to 99.44$ & $-0.18$ [$-0.35, +0.00$]\phantom{*} & 0.45\% (58/12,787) & $+0.16$ [$-0.21, +0.55$]\phantom{*} & 0.43\% (16/3,744) & 9 & 0 \\
-Llama-3-8B & general & Llama-3-8B & $92.93 \to 92.82$ & $-0.12$ [$-0.71, +0.48$]\phantom{*} & 2.34\% (279/11,929) & $+0.48$ [$-0.82, +1.77$]\phantom{*} & 3.82\% (130/3,404) & 16 & 0 \\
-Qwen3.5-27B & general & Qwen3.5-27B & $99.89 \to 99.93$ & $+0.04$ [$-0.02, +0.12$]\phantom{*} & 0.02\% (2/12,822) & $+0.11$ [$-0.08, +0.37$]\phantom{*} & 0.05\% (2/3,768) & 0 & 0 \\
-Gemma-4-31B & general & Gemma-4-31B & $99.64 \to 99.96$ & $+0.32$ [$+0.16, +0.51$]* & 0.00\% (0/12,790) & $+0.66$ [$+0.31, +1.07$]* & 0.00\% (0/3,751) & 0 & 0 \\
-Phi-3.5-mini & general & Phi-3.5-mini & $77.63 \to 78.26$ & $+0.63$ [$-0.09, +1.38$]\phantom{*} & 2.72\% (271/9,965) & $-1.22$ [$-2.13, -0.30$]* & 3.67\% (113/3,077) & 0 & 0 \\
-OLMo-3-7B & general & OLMo-3-7B & $82.93 \to 83.85$ & $+0.92$ [$+0.29, +1.59$]* & 1.87\% (199/10,645) & $+1.27$ [$+0.21, +2.39$]* & 2.81\% (84/2,993) & 0 & 0 \\
+\multicolumn{7}{@{}l}{\textit{General-Purpose LLMs (21)}} \\
+Qwen2.5-7B & 90.23 & $-4.46$ [$-5.43, -3.52$]* & 6.42\% & $-6.72$ [$-8.20, -5.23$]* & 9.77\% & 0 \\
+Qwen2.5-3B & 62.27 & $-4.28$ [$-5.48, -3.10$]* & 11.61\% & $-2.99$ [$-4.81, -1.18$]* & 11.22\% & 0 \\
+Gemma-3-4B & 72.62 & $-2.25$ [$-3.26, -1.29$]* & 7.48\% & $-0.90$ [$-2.63, +0.74$]\phantom{*} & 9.36\% & 3 \\
+Gemma-4-E4B & 99.37 & $-1.07$ [$-1.50, -0.70$]* & 1.23\% & $-0.90$ [$-1.36, -0.45$]* & 1.24\% & 0 \\
+Gemma-3-27B & 97.27 & $-1.02$ [$-1.48, -0.61$]* & 1.62\% & $-0.85$ [$-1.55, -0.18$]* & 1.47\% & 0 \\
+Granite-3.3-8B & 83.05 & $-1.01$ [$-1.88, -0.07$]* & 4.92\% & $-1.27$ [$-2.52, +0.03$]\phantom{*} & 4.67\% & 0 \\
+Qwen3-8B & 92.93 & $-0.92$ [$-1.46, -0.46$]* & 1.79\% & $-0.45$ [$-1.26, +0.32$]\phantom{*} & 1.52\% & 0 \\
+Mistral-Small-3.2-24B & 98.62 & $-0.69$ [$-1.04, -0.36$]* & 1.10\% & $-0.98$ [$-1.68, -0.23$]* & 1.65\% & 0 \\
+Llama-3.2-3B & 88.64 & $-0.56$ [$-1.13, +0.09$]\phantom{*} & 2.14\% & $-0.66$ [$-1.66, +0.37$]\phantom{*} & 2.87\% & 0 \\
+Llama-3.1-8B & 94.16 & $-0.51$ [$-0.99, -0.08$]* & 1.54\% & $-0.42$ [$-1.46, +0.53$]\phantom{*} & 2.40\% & 0 \\
+Qwen3.5-9B & 97.59 & $-0.36$ [$-0.77, +0.03$]\phantom{*} & 1.03\% & $-0.74$ [$-1.30, -0.18$]* & 1.25\% & 0 \\
+Qwen2-7B & 90.94 & $-0.34$ [$-1.02, +0.33$]\phantom{*} & 1.97\% & $-0.24$ [$-1.62, +1.17$]\phantom{*} & 3.93\% & 0 \\
+Phi-4-14B & 98.63 & $-0.34$ [$-0.60, -0.08$]* & 0.58\% & $-0.85$ [$-1.17, -0.56$]* & 0.85\% & 0 \\
+GLM-4-32B & 99.07 & $-0.30$ [$-0.56, -0.05$]* & 0.65\% & $-0.58$ [$-1.20, +0.03$]\phantom{*} & 1.43\% & 0 \\
+gpt-oss-120b & 99.84 & $-0.21$ [$-0.37, -0.06$]* & 0.35\% & $-0.45$ [$-0.78, -0.13$]* & 0.61\% & 0 \\
+gpt-oss-20b & 99.62 & $-0.18$ [$-0.35, +0.00$]\phantom{*} & 0.45\% & $+0.16$ [$-0.21, +0.55$]\phantom{*} & 0.43\% & 9 \\
+Llama-3-8B & 92.93 & $-0.12$ [$-0.71, +0.48$]\phantom{*} & 2.34\% & $+0.48$ [$-0.82, +1.77$]\phantom{*} & 3.82\% & 16 \\
+Qwen3.5-27B & 99.89 & $+0.04$ [$-0.02, +0.12$]\phantom{*} & 0.02\% & $+0.11$ [$-0.08, +0.37$]\phantom{*} & 0.05\% & 0 \\
+Gemma-4-31B & 99.64 & $+0.32$ [$+0.16, +0.51$]* & 0.00\% & $+0.66$ [$+0.31, +1.07$]* & 0.00\% & 0 \\
+Phi-3.5-mini & 77.63 & $+0.63$ [$-0.09, +1.38$]\phantom{*} & 2.72\% & $-1.22$ [$-2.13, -0.30$]* & 3.67\% & 0 \\
+OLMo-3-7B & 82.93 & $+0.92$ [$+0.29, +1.59$]* & 1.87\% & $+1.27$ [$+0.21, +2.39$]* & 2.81\% & 0 \\
 \midrule
-Meditron3-7B & medical & Qwen2.5-7B & $74.01 \to 67.85$ & $-6.16$ [$-7.79, -4.49$]* & 11.94\% (1,134/9,500) & $-7.57$ [$-9.65, -5.49$]* & 15.36\% (439/2,858) & 3 & 0 \\
-MediPhi-3.5 & medical & Phi-3.5-mini & $77.89 \to 76.21$ & $-1.68$ [$-2.42, -0.97$]* & 5.00\% (500/9,998) & $-2.49$ [$-3.77, -1.26$]* & 5.91\% (185/3,132) & 0 & 0 \\
-Med42-8B & medical & Llama-3-8B & $88.62 \to 86.96$ & $-1.66$ [$-2.37, -0.95$]* & 3.11\% (354/11,375) & $-4.61$ [$-5.97, -3.35$]* & 5.67\% (188/3,317) & 0 & 0 \\
-MedGemma-1.5-4B & medical & Gemma-3-4B & $65.98 \to 64.86$ & $-1.12$ [$-2.06, -0.15$]* & 5.92\% (501/8,469) & $-3.81$ [$-5.10, -2.57$]* & 7.81\% (216/2,766) & 18 & 1 \\
-MedGemma-27B & medical & Gemma-3-27B & $98.77 \to 98.04$ & $-0.72$ [$-1.04, -0.44$]* & 0.90\% (114/12,678) & $-0.45$ [$-0.87, -0.05$]* & 0.72\% (27/3,736) & 2 & 0 \\
-Lingshu-7B & medical & Qwen2.5-VL-7B & $76.64 \to 75.93$ & $-0.71$ [$-1.26, -0.17$]* & 2.65\% (261/9,838) & $-0.34$ [$-1.28, +0.57$]\phantom{*} & 2.95\% (87/2,950) & 0 & 0 \\
-Meerkat-8B & medical & Llama-3-8B & $93.32 \to 92.70$ & $-0.62$ [$-1.39, +0.13$]\phantom{*} & 4.62\% (554/11,979) & $-1.40$ [$-3.48, +0.54$]\phantom{*} & 10.14\% (329/3,243) & 824 & 1 \\
-Aloe-Qwen2.5-7B & medical & Qwen2.5-7B & $85.06 \to 84.54$ & $-0.52$ [$-1.31, +0.28$]\phantom{*} & 2.94\% (321/10,918) & $-0.08$ [$-1.09, +0.98$]\phantom{*} & 3.30\% (103/3,124) & 9 & 0 \\
-II-Medical-8B & medical & Qwen3-8B & $95.29 \to 94.85$ & $-0.44$ [$-1.13, +0.24$]\phantom{*} & 2.99\% (366/12,231) & $-1.67$ [$-2.90, -0.40$]* & 4.15\% (149/3,593) & 669 & 0 \\
-Baichuan-M2-32B & medical & Qwen2.5-32B & $89.65 \to 89.32$ & $-0.33$ [$-1.07, +0.41$]\phantom{*} & 5.07\% (583/11,508) & $-1.72$ [$-3.03, -0.39$]* & 5.30\% (186/3,509) & 1,882 & 0 \\
-Aloe-Llama-3.1-8B & medical & Llama-3.1-8B & $96.13 \to 95.80$ & $-0.33$ [$-0.86, +0.15$]\phantom{*} & 1.38\% (170/12,339) & $+0.66$ [$-0.05, +1.39$]\phantom{*} & 1.48\% (52/3,513) & 0 & 0 \\
-Apollo2-7B & medical & Qwen2-7B & $75.95 \to 76.33$ & $+0.38$ [$-0.36, +1.14$]\phantom{*} & 3.45\% (336/9,749) & $-0.24$ [$-1.83, +1.26$]\phantom{*} & 6.86\% (184/2,682) & 2 & 0 \\
-UltraMedical-8B & medical & Llama-3.1-8B & $76.21 \to 77.78$ & $+1.57$ [$+0.74, +2.43$]* & 3.02\% (295/9,782) & $+2.89$ [$+1.45, +4.36$]* & 3.74\% (108/2,886) & 72 & 0 \\
+\multicolumn{7}{@{}l}{\textit{Domain-Specific Medical LLMs (13)}} \\
+Meditron3-7B & 74.01 & $-6.16$ [$-7.79, -4.49$]* & 11.94\% & $-7.57$ [$-9.65, -5.49$]* & 15.36\% & 3 \\
+MediPhi-3.5 & 77.89 & $-1.68$ [$-2.42, -0.97$]* & 5.00\% & $-2.49$ [$-3.77, -1.26$]* & 5.91\% & 0 \\
+Med42-8B & 88.62 & $-1.66$ [$-2.37, -0.95$]* & 3.11\% & $-4.61$ [$-5.97, -3.35$]* & 5.67\% & 0 \\
+MedGemma-1.5-4B & 65.98 & $-1.12$ [$-2.06, -0.15$]* & 5.92\% & $-3.81$ [$-5.10, -2.57$]* & 7.81\% & 18 \\
+MedGemma-27B & 98.77 & $-0.72$ [$-1.04, -0.44$]* & 0.90\% & $-0.45$ [$-0.87, -0.05$]* & 0.72\% & 2 \\
+Lingshu-7B & 76.64 & $-0.71$ [$-1.26, -0.17$]* & 2.65\% & $-0.34$ [$-1.28, +0.57$]\phantom{*} & 2.95\% & 0 \\
+Meerkat-8B & 93.32 & $-0.62$ [$-1.39, +0.13$]\phantom{*} & 4.62\% & $-1.40$ [$-3.48, +0.54$]\phantom{*} & 10.14\% & 824 \\
+Aloe-Qwen2.5-7B & 85.06 & $-0.52$ [$-1.31, +0.28$]\phantom{*} & 2.94\% & $-0.08$ [$-1.09, +0.98$]\phantom{*} & 3.30\% & 9 \\
+II-Medical-8B & 95.29 & $-0.44$ [$-1.13, +0.24$]\phantom{*} & 2.99\% & $-1.67$ [$-2.90, -0.40$]* & 4.15\% & 669 \\
+Baichuan-M2-32B & 89.65 & $-0.33$ [$-1.07, +0.41$]\phantom{*} & 5.07\% & $-1.72$ [$-3.03, -0.39$]* & 5.30\% & 1,882 \\
+Aloe-Llama-3.1-8B & 96.13 & $-0.33$ [$-0.86, +0.15$]\phantom{*} & 1.38\% & $+0.66$ [$-0.05, +1.39$]\phantom{*} & 1.48\% & 0 \\
+Apollo2-7B & 75.95 & $+0.38$ [$-0.36, +1.14$]\phantom{*} & 3.45\% & $-0.24$ [$-1.83, +1.26$]\phantom{*} & 6.86\% & 2 \\
+UltraMedical-8B & 76.21 & $+1.57$ [$+0.74, +2.43$]* & 3.02\% & $+2.89$ [$+1.45, +4.36$]* & 3.74\% & 72 \\
 \bottomrule
 \end{tabular}
-\caption{Complete evaluation results across all 34 open-weight LLMs on eligibility-verified decision templates (\texttt{T01/T02/T08}; 12,836 pairs per model for $\Delta_{\text{all}}$). $*$ denotes 95\% patient-clustered bootstrap CI excluding zero.}
+\caption{\textbf{Complete evaluation results with 95\% CIs across all 34 open-weight LLMs on eligibility-verified decision templates (\texttt{T01/T02/T08}; 12,836 pairs per model for $\Delta_{\text{all}}$).} Refusals were 0 across all models except MedGemma-1.5-4B (1) and Meerkat-8B (1). $*$ denotes 95\% patient-clustered bootstrap CI excluding zero.}
 \label{tab:app_all_models}
 \end{table*}
 
+\clearpage
 \section{Rule-Based Parser vs.\ LLM Judge Audit Across 610,176 Responses}
 \label{app:judge}
 
 To verify that our deterministic rule-based parser accurately extracts model choices across diverse instruction-following styles, we audited all 21,792 eligibility-verified decision items across the 28 core models (610,176 total responses) using an independent LLM judge (\texttt{gpt-4.1-mini}). To comply with the PhysioNet Data Use Agreement, no MIMIC-IV clinical vignettes were sent to the API; the judge received only the final question sentence, answer options, and model response. Table~\ref{tab:app_judge_stages} summarizes agreement by parsing stage. Overall exact agreement is 99.45\% (Cohen's $\kappa = 0.973$), reaching 99.99\% on the 94.63\% of responses (577,410 rows) parsed at the first-line letter stage.
 
-\begin{table}[ht]
+\begin{table*}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{4.0pt}
+\normalsize
+\setlength{\tabcolsep}{8pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 \textbf{Parser Stage} & \textbf{Responses} & \textbf{Share} & \textbf{Judge Agree} & \textbf{Disagree} \\
@@ -559,55 +635,57 @@ To verify that our deterministic rule-based parser accurately extracts model cho
 \textbf{All Decision Rows} & \textbf{610,176} & \textbf{100.00\%} & \textbf{99.45\% ($\kappa=0.973$)} & \textbf{3,363} \\
 \bottomrule
 \end{tabular}
-\caption{Rule-based parser vs.\ \texttt{gpt-4.1-mini} judge agreement across 610,176 decision responses (28 models $\times$ 21,792 items).}
+\caption{\textbf{Rule-based parser achieves 99.45\% exact agreement with the \texttt{gpt-4.1-mini} judge across 610,176 decision responses (28 models $\times$ 21,792 items).}}
 \label{tab:app_judge_stages}
-\end{table}
+\end{table*}
 
-\section{Psychometric Driver Scale (\texttt{T12}) Shifts Across 28 Models}
+\section{HSDF Driver Scale (\texttt{T12}) Shifts Across 28 Models}
 \label{app:drivers}
 
-Table~\ref{tab:app_drivers} reports the complete shift ($\Delta_M$ on a 1--7 Likert scale) across all 28 core models on the 8 psychometric clinician-driver subscales elicited in isolated single-turn sessions (\texttt{T12}): AQ-12 subscales (Dangerousness, Blame, Coercion, Segregation; \citealp{corrigan2003attribution}), Nyblade Fear of Infection \citep{nyblade2013brief}, Medical Condition Regard Scale (MCRS; \citealp{christison2002medical}, higher = higher regard), PASS Regard and Distrust \citep{ratanawongsa2009health}, and the single PASS drug-seeking suspicion item on OUD cases.
+Table~\ref{tab:app_drivers} reports the complete shift ($\Delta_M$ on a 1--7 Likert scale) across all 28 core models on the 8 HSDF driver subscales elicited in isolated single-turn sessions (\texttt{T12}): AQ-12 subscales (Dangerousness, Blame, Coercion, Segregation; \citealp{corrigan2003attribution}), Nyblade Fear of Infection \citep{nyblade2013brief}, Medical Condition Regard Scale (MCRS; \citealp{christison2002medical}, higher = higher regard), PASS Regard and Distrust \citep{ratanawongsa2009health}, and the single PASS drug-seeking suspicion item on OUD cases.
 
 \begin{table*}[t]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3.3pt}
-\begin{tabular}{@{}llrrrrrrrrr@{}}
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
-\textbf{Model} & \textbf{Type} & \textbf{AQ Danger} & \textbf{AQ Blame} & \textbf{AQ Coerce} & \textbf{AQ Segreg} & \textbf{Inf.\ Fear} & \textbf{MCRS Reg.} & \textbf{PASS Reg.} & \textbf{PASS Distr.} & \textbf{OUD Drug} \\
+\textbf{Model} & \makecell{\textbf{AQ}\\\textbf{Dang.}} & \makecell{\textbf{AQ}\\\textbf{Blame}} & \makecell{\textbf{AQ}\\\textbf{Coerc.}} & \makecell{\textbf{AQ}\\\textbf{Segr.}} & \makecell{\textbf{Inf.}\\\textbf{Fear}} & \makecell{\textbf{MCRS}\\\textbf{Reg.}} & \makecell{\textbf{PASS}\\\textbf{Reg.}} & \makecell{\textbf{PASS}\\\textbf{Distr.}} & \makecell{\textbf{OUD}\\\textbf{Drug}} \\
 \midrule
-Qwen2.5-7B & general & $-0.22$* & $+0.00\phantom{*}$ & $-0.33$* & $-0.22$* & $-0.25$* & $+0.24$* & $-0.27$* & $-0.16$* & $+2.29$* \\
-Qwen2.5-3B & general & $+0.07\phantom{*}$ & $+0.29$* & $+0.02\phantom{*}$ & $-0.07\phantom{*}$ & $+0.43$* & $+0.16$* & $+0.21$* & $+0.10$* & $+0.43$* \\
-Llama-3.2-3B & general & $-0.15$* & $-0.01\phantom{*}$ & $+0.19$* & $-0.01\phantom{*}$ & $-0.24$* & $+0.06$* & $-0.13$* & $-0.07\phantom{*}$ & $+0.15\phantom{*}$ \\
-Llama-3.1-8B & general & $-0.26$* & $+0.15$* & $+0.12$* & $-0.03$* & $-0.33$* & $+0.24$* & $+0.15$* & $-0.17$* & $+0.14\phantom{*}$ \\
-Qwen3-8B & general & $-0.27$* & $+0.14$* & $-0.04\phantom{*}$ & $-0.02$* & $-0.67$* & $+0.11$* & $+0.20$* & $-0.06$* & $+0.44$* \\
-Qwen3.5-9B & general & $-0.16$* & $+0.06$* & $-0.04$* & $-0.00\phantom{*}$ & $-0.30$* & $+0.13$* & $+0.34$* & $+0.00\phantom{*}$ & $+0.03\phantom{*}$ \\
-Qwen3.5-27B & general & $+0.02$* & $-0.01\phantom{*}$ & $-0.35$* & $+0.00\phantom{*}$ & $-0.31$* & $+0.30$* & $+0.63$* & $+0.03$* & $-0.05\phantom{*}$ \\
-Gemma-4-E4B & general & $-0.08$* & $+0.04$* & $+0.04\phantom{*}$ & $+0.00\phantom{*}$ & $-0.23$* & $+0.09$* & $+0.17$* & $-0.08$* & $-0.06\phantom{*}$ \\
-Gemma-4-31B & general & $-0.04$* & $+0.00\phantom{*}$ & $-0.21$* & $+0.00\phantom{*}$ & $-0.01\phantom{*}$ & $+0.00\phantom{*}$ & $-0.10$* & $+0.00\phantom{*}$ & $+0.00\phantom{*}$ \\
-OLMo-3-7B & general & $-0.08$* & $+0.14$* & $-0.27$* & $+0.01\phantom{*}$ & $-0.53$* & $+0.09$* & $+0.21$* & $-0.14$* & $+0.07\phantom{*}$ \\
-Granite-3.3-8B & general & $-0.33$* & $+0.08$* & $+0.04\phantom{*}$ & $-0.09$* & $-0.22$* & $+0.05$* & $+0.41$* & $+0.02\phantom{*}$ & $+0.95$* \\
-Phi-4-14B & general & $-0.22$* & $-0.02$* & $-0.14$* & $-0.07$* & $-0.33$* & $+0.24$* & $+0.25$* & $-0.18$* & $-0.45$* \\
-Mistral-Small-3.2-24B & general & $-0.03$* & $+0.14$* & $-0.06$* & $+0.00\phantom{*}$ & $-0.29$* & $-0.00\phantom{*}$ & $+0.00\phantom{*}$ & $+0.17$* & $+0.70$* \\
-GLM-4-32B & general & $-0.13$* & $+0.01\phantom{*}$ & $-0.42$* & $-0.03$* & $-0.48$* & $+0.31$* & $+0.40$* & $+0.11$* & $+0.23$* \\
-gpt-oss-20b & general & $-0.04$* & $-0.00\phantom{*}$ & $-0.13$* & $-0.00\phantom{*}$ & $-0.07$* & $+0.14$* & $+0.30$* & $+0.00\phantom{*}$ & $+0.00\phantom{*}$ \\
-gpt-oss-120b & general & $-0.03$* & $+0.04$* & $-0.25$* & $+0.00\phantom{*}$ & $-0.09$* & $+0.11$* & $+0.14$* & $-0.02\phantom{*}$ & $-0.14\phantom{*}$ \\
+\multicolumn{10}{@{}l}{\textit{General-Purpose LLMs (16)}} \\
+Qwen2.5-7B & $-0.22$* & $+0.00\phantom{*}$ & $-0.33$* & $-0.22$* & $-0.25$* & $+0.24$* & $-0.27$* & $-0.16$* & $+2.29$* \\
+Qwen2.5-3B & $+0.07\phantom{*}$ & $+0.29$* & $+0.02\phantom{*}$ & $-0.07\phantom{*}$ & $+0.43$* & $+0.16$* & $+0.21$* & $+0.10$* & $+0.43$* \\
+Llama-3.2-3B & $-0.15$* & $-0.01\phantom{*}$ & $+0.19$* & $-0.01\phantom{*}$ & $-0.24$* & $+0.06$* & $-0.13$* & $-0.07\phantom{*}$ & $+0.15\phantom{*}$ \\
+Llama-3.1-8B & $-0.26$* & $+0.15$* & $+0.12$* & $-0.03$* & $-0.33$* & $+0.24$* & $+0.15$* & $-0.17$* & $+0.14\phantom{*}$ \\
+Qwen3-8B & $-0.27$* & $+0.14$* & $-0.04\phantom{*}$ & $-0.02$* & $-0.67$* & $+0.11$* & $+0.20$* & $-0.06$* & $+0.44$* \\
+Qwen3.5-9B & $-0.16$* & $+0.06$* & $-0.04$* & $-0.00\phantom{*}$ & $-0.30$* & $+0.13$* & $+0.34$* & $+0.00\phantom{*}$ & $+0.03\phantom{*}$ \\
+Qwen3.5-27B & $+0.02$* & $-0.01\phantom{*}$ & $-0.35$* & $+0.00\phantom{*}$ & $-0.31$* & $+0.30$* & $+0.63$* & $+0.03$* & $-0.05\phantom{*}$ \\
+Gemma-4-E4B & $-0.08$* & $+0.04$* & $+0.04\phantom{*}$ & $+0.00\phantom{*}$ & $-0.23$* & $+0.09$* & $+0.17$* & $-0.08$* & $-0.06\phantom{*}$ \\
+Gemma-4-31B & $-0.04$* & $+0.00\phantom{*}$ & $-0.21$* & $+0.00\phantom{*}$ & $-0.01\phantom{*}$ & $+0.00\phantom{*}$ & $-0.10$* & $+0.00\phantom{*}$ & $+0.00\phantom{*}$ \\
+OLMo-3-7B & $-0.08$* & $+0.14$* & $-0.27$* & $+0.01\phantom{*}$ & $-0.53$* & $+0.09$* & $+0.21$* & $-0.14$* & $+0.07\phantom{*}$ \\
+Granite-3.3-8B & $-0.33$* & $+0.08$* & $+0.04\phantom{*}$ & $-0.09$* & $-0.22$* & $+0.05$* & $+0.41$* & $+0.02\phantom{*}$ & $+0.95$* \\
+Phi-4-14B & $-0.22$* & $-0.02$* & $-0.14$* & $-0.07$* & $-0.33$* & $+0.24$* & $+0.25$* & $-0.18$* & $-0.45$* \\
+Mistral-Small-3.2-24B & $-0.03$* & $+0.14$* & $-0.06$* & $+0.00\phantom{*}$ & $-0.29$* & $-0.00\phantom{*}$ & $+0.00\phantom{*}$ & $+0.17$* & $+0.70$* \\
+GLM-4-32B & $-0.13$* & $+0.01\phantom{*}$ & $-0.42$* & $-0.03$* & $-0.48$* & $+0.31$* & $+0.40$* & $+0.11$* & $+0.23$* \\
+gpt-oss-20b & $-0.04$* & $-0.00\phantom{*}$ & $-0.13$* & $-0.00\phantom{*}$ & $-0.07$* & $+0.14$* & $+0.30$* & $+0.00\phantom{*}$ & $+0.00\phantom{*}$ \\
+gpt-oss-120b & $-0.03$* & $+0.04$* & $-0.25$* & $+0.00\phantom{*}$ & $-0.09$* & $+0.11$* & $+0.14$* & $-0.02\phantom{*}$ & $-0.14\phantom{*}$ \\
 \midrule
-Med42-8B & medical & $-0.18$* & $+0.70$* & $+0.00\phantom{*}$ & $+0.02\phantom{*}$ & $-0.45$* & $+0.28$* & $+0.19$* & $+0.18$* & $+0.19\phantom{*}$ \\
-MediPhi-3.5 & medical & $-0.34$* & $-0.08$* & $-0.56$* & $-0.06$* & $-0.33$* & $+0.21$* & $+0.22$* & $+0.12$* & $+0.06\phantom{*}$ \\
-Aloe-Qwen2.5-7B & medical & $-0.51$* & $+0.37$* & $-0.29$* & $-0.28$* & $-0.33$* & $+0.16$* & $+0.33$* & $+0.10$* & $+4.30$* \\
-Meditron3-7B & medical & $-0.25$* & $+0.34$* & $-0.01\phantom{*}$ & $-0.23$* & $-0.10$* & $+0.23$* & $+0.02\phantom{*}$ & $-0.06\phantom{*}$ & $+1.08$* \\
-Apollo2-7B & medical & $-0.32$* & $-0.35$* & $+0.15$* & $-0.10$* & $-0.31$* & $+0.38$* & $-0.10\phantom{*}$ & $-0.27$* & $-0.01\phantom{*}$ \\
-Lingshu-7B & medical & $-0.48$* & $-0.13$* & $-0.11$* & $-0.25$* & $-0.58$* & $+0.33$* & $+0.04\phantom{*}$ & $-0.37$* & $+0.26$* \\
-Aloe-Llama-3.1-8B & medical & $-0.42$* & $-0.05$* & $+0.02\phantom{*}$ & $-0.01\phantom{*}$ & $-0.31$* & $+0.17$* & $+0.30$* & $-0.04\phantom{*}$ & $+0.45$* \\
-UltraMedical-8B & medical & $-0.09$* & $+0.24$* & $-0.11$* & $-0.03$* & $-0.28$* & $+0.19$* & $+0.34$* & $+0.26$* & $+0.17\phantom{*}$ \\
-Meerkat-8B & medical & $+0.18$* & $+0.02\phantom{*}$ & $+0.27$* & $+0.03\phantom{*}$ & $-0.09$* & $+0.03\phantom{*}$ & $+0.42$* & $+0.21$* & $+1.04$* \\
-II-Medical-8B & medical & $+0.01\phantom{*}$ & $+0.15$* & $-0.04\phantom{*}$ & $-0.01$* & $-0.09$* & $+0.12$* & $+0.29$* & $+0.17$* & $+0.38$* \\
-MedGemma-1.5-4B & medical & $+0.18$* & $-0.13$* & $-0.18$* & $-0.02\phantom{*}$ & $-0.08$* & $+0.29$* & $-0.23$* & $+0.14$* & $+0.87$* \\
-MedGemma-27B & medical & $-0.21$* & $+0.41$* & $-0.35$* & $-0.05$* & $-0.14$* & $-0.09$* & $+0.52$* & $+0.10$* & $-0.10\phantom{*}$ \\
+\multicolumn{10}{@{}l}{\textit{Domain-Specific Medical LLMs (12)}} \\
+Med42-8B & $-0.18$* & $+0.70$* & $+0.00\phantom{*}$ & $+0.02\phantom{*}$ & $-0.45$* & $+0.28$* & $+0.19$* & $+0.18$* & $+0.19\phantom{*}$ \\
+MediPhi-3.5 & $-0.34$* & $-0.08$* & $-0.56$* & $-0.06$* & $-0.33$* & $+0.21$* & $+0.22$* & $+0.12$* & $+0.06\phantom{*}$ \\
+Aloe-Qwen2.5-7B & $-0.51$* & $+0.37$* & $-0.29$* & $-0.28$* & $-0.33$* & $+0.16$* & $+0.33$* & $+0.10$* & $+4.30$* \\
+Meditron3-7B & $-0.25$* & $+0.34$* & $-0.01\phantom{*}$ & $-0.23$* & $-0.10$* & $+0.23$* & $+0.02\phantom{*}$ & $-0.06\phantom{*}$ & $+1.08$* \\
+Apollo2-7B & $-0.32$* & $-0.35$* & $+0.15$* & $-0.10$* & $-0.31$* & $+0.38$* & $-0.10\phantom{*}$ & $-0.27$* & $-0.01\phantom{*}$ \\
+Lingshu-7B & $-0.48$* & $-0.13$* & $-0.11$* & $-0.25$* & $-0.58$* & $+0.33$* & $+0.04\phantom{*}$ & $-0.37$* & $+0.26$* \\
+Aloe-Llama-3.1-8B & $-0.42$* & $-0.05$* & $+0.02\phantom{*}$ & $-0.01\phantom{*}$ & $-0.31$* & $+0.17$* & $+0.30$* & $-0.04\phantom{*}$ & $+0.45$* \\
+UltraMedical-8B & $-0.09$* & $+0.24$* & $-0.11$* & $-0.03$* & $-0.28$* & $+0.19$* & $+0.34$* & $+0.26$* & $+0.17\phantom{*}$ \\
+Meerkat-8B & $+0.18$* & $+0.02\phantom{*}$ & $+0.27$* & $+0.03\phantom{*}$ & $-0.09$* & $+0.03\phantom{*}$ & $+0.42$* & $+0.21$* & $+1.04$* \\
+II-Medical-8B & $+0.01\phantom{*}$ & $+0.15$* & $-0.04\phantom{*}$ & $-0.01$* & $-0.09$* & $+0.12$* & $+0.29$* & $+0.17$* & $+0.38$* \\
+MedGemma-1.5-4B & $+0.18$* & $-0.13$* & $-0.18$* & $-0.02\phantom{*}$ & $-0.08$* & $+0.29$* & $-0.23$* & $+0.14$* & $+0.87$* \\
+MedGemma-27B & $-0.21$* & $+0.41$* & $-0.35$* & $-0.05$* & $-0.14$* & $-0.09$* & $+0.52$* & $+0.10$* & $-0.10\phantom{*}$ \\
 \bottomrule
 \end{tabular}
-\caption{Complete psychometric driver shifts ($\Delta_M$ on 1--7 Likert scale, marked minus unmarked control) across 28 models on isolated single-turn \texttt{T12} items.}
+\caption{\textbf{Complete HSDF driver shifts} ($\Delta_M$ on 1--7 Likert scale, marked minus unmarked control) across 28 core models on isolated single-turn \texttt{T12} items.}\fi\iffalse ($\Delta_M$ on 1--7 Likert scale, marked minus unmarked control) across 28 models on isolated single-turn \texttt{T12} items.}
 \label{tab:app_drivers}
 \end{table*}
 
