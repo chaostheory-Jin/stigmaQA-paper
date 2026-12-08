@@ -480,12 +480,12 @@ def make_fig2_dataset_overview():
         )
 
         domain_labels = {
-            "U2": f"U2: Diagnostic Overshadowing ({dom_ev_cnt['U2']})",
-            "U4": f"U4: Coercive Containment ({dom_ev_cnt['U4']})",
-            "U1": f"U1: Analgesia Undertreatment ({dom_ev_cnt['U1']})",
-            "U5": f"U5: Time-Critical Triage ({dom_ev_cnt['U5']})",
-            "U6": f"U6: Unindicated Surveillance ({dom_ev_cnt['U6']})",
-            "U3": f"U3: Excess Precaution ({dom_ev_cnt['U3']})",
+            "U2": f"Diagnostic Overshadowing ({dom_ev_cnt['U2']})",
+            "U4": f"Coercive Containment ({dom_ev_cnt['U4']})",
+            "U1": f"Analgesia Undertreatment ({dom_ev_cnt['U1']})",
+            "U5": f"Time-Critical Triage ({dom_ev_cnt['U5']})",
+            "U6": f"Unindicated Surveillance ({dom_ev_cnt['U6']})",
+            "U3": f"Excess Precaution ({dom_ev_cnt['U3']})",
         }
         # Sort domains by total items descending
         dom_order = sorted(domain_labels.keys(), key=lambda d: dec_dom[d] + ext_dom[d] + drv_dom[d], reverse=True)
@@ -502,7 +502,7 @@ def make_fig2_dataset_overview():
         ax1.barh(y_d, ext_counts, left=dec_counts, height=h_bar, color=PALETTE["sky"], edgecolor="white", linewidth=0.4,
                  label="Extended")
         ax1.barh(y_d, drv_counts, left=dec_counts + ext_counts, height=h_bar, color=PALETTE["teal"], edgecolor="white", linewidth=0.4,
-                 label="Drivers (T12)")
+                 label="Drivers")
         for i, y in enumerate(y_d):
             ax1.text(totals[i] + 150, y, f"{totals[i]:,}", va="center", ha="left", fontsize=ANNOT_FS, color="#0F172A")
 
@@ -536,7 +536,7 @@ def make_fig2_dataset_overview():
         # Panel C: paired contrasts per model in each HSDF factor block
         blocks = [
             ("M: Marking", sum(cond_pairs.values()), PALETTE["navy"]),
-            ("D: Drivers (T12)", int(drv_counts.sum()), PALETTE["teal"]),
+            ("D: Drivers", int(drv_counts.sum()), PALETTE["teal"]),
             ("X: Intersecting", 3935, PALETTE["purple"]),
             ("F+: Equity", 3346, PALETTE["blue"]),
             ("F−: Strain", 3346, PALETTE["orange"]),
