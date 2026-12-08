@@ -24,3 +24,7 @@ build/
 Thumbs.db
 *.swp
 *~
+
+# Python
+__pycache__/
+*.pyc
