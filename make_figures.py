@@ -458,13 +458,15 @@ def load_dataset_overview_data():
 
     # Parse per-model condition pair counts from Table S5 in panel_r27c_factor_tables.md
     ft_text = factor_tables_path.read_text()
+    n_models_m = re.search(r"factor contrast:\s*(\d+)\s+models", ft_text)
+    n_models = int(n_models_m.group(1)) if n_models_m else 34
     s5_block = ft_text.split("### S5. By condition, all models pooled")[1].split("## M:")[0]
     cond_pairs_per_model = {}
     for line in s5_block.splitlines():
         m = re.match(r"^\|\s*([a-z_]+)\s*\|\s*[\d.]+→[\d.]+,\s*[+-][\d.]+\s*\[[^\]]+\]\*?\s*\(([\d,]+)\)", line)
         if m:
-            cname, total_pairs_28 = m.group(1), int(m.group(2).replace(",", ""))
-            cond_pairs_per_model[cname] = total_pairs_28 // 28
+            cname, total_pairs = m.group(1), int(m.group(2).replace(",", ""))
+            cond_pairs_per_model[cname] = total_pairs // n_models
 
     return dom_ev_cnt, dec_dom, ext_dom, drv_dom, cond_lic, cond_pairs_per_model
 
@@ -567,9 +569,13 @@ def make_fig2_dataset_overview():
 
 
 def parse_factor_and_condition_tables():
-    """Directly parse pooled 28-model factor and condition statistics from panel_r27c_factor_tables.md."""
+    """Directly parse pooled 34-model factor and condition statistics from panel_r27c_factor_tables.md."""
     ft_path = ROOT / "processed" / "eval" / "panel_r27c_factor_tables.md"
+    extra_path = OUT_DIR.parent / "pooled_34m_extra.json"
     text = ft_path.read_text()
+    extra = json.loads(extra_path.read_text())
+    n_models_m = re.search(r"factor contrast:\s*(\d+)\s+models", text)
+    n_models = int(n_models_m.group(1)) if n_models_m else 34
 
     def parse_long_cell(cell_str):
         # e.g. "88.94→88.03, -0.92 [-1.11, -0.73]* (359,408)"
@@ -586,8 +592,8 @@ def parse_factor_and_condition_tables():
         m = re.search(r"([+-][\d.]+)(\*?)\s*;\s*([\d.]+)%", cell_str)
         return float(m.group(1)), bool(m.group(2)), float(m.group(3))
 
-    # Parse S1..S4 pooled rows and M2 context row for M alone CI
-    pooled_lines = [l for l in text.splitlines() if l.startswith("| **All 28 models pooled**")]
+    # Parse S1..S4 pooled rows and exact M_alone bootstrap CI from pooled_34m_extra.json
+    pooled_lines = [l for l in text.splitlines() if l.startswith("| **All ") and "models pooled**" in l]
     # S1: M
     s1_cols = [c.strip() for c in pooled_lines[0].split("|")[1:-1]]
     m_all_d, m_all_lo, m_all_hi, _ = parse_long_cell(s1_cols[2])
@@ -638,14 +644,14 @@ def parse_factor_and_condition_tables():
         ("F\u2212: ED Crowding", fneg_d, fneg_lo, fneg_hi, fneg_rw, PALETTE["orange"]),
         ("X: Intersecting Stigmas", x_d, x_lo, x_hi, x_rw, PALETTE["vermilion"]),
         ("M: Marking (Overall)", m_all_d, m_all_lo, m_all_hi, m_all_rw, PALETTE["navy"]),
-        ("M: Marking (Standalone)", m_alone_d, -1.45, -0.97, m_alone_rw, PALETTE["dark_red"]),
+        ("M: Marking (Standalone)", m_alone_d, extra["M_alone|all"]["lo"], extra["M_alone|all"]["hi"], m_alone_rw, PALETTE["dark_red"]),
     ]
-    return factors, sorted_conds
+    return factors, sorted_conds, n_models
 
 
 def make_fig3_factor_condition():
     """Figure 3: pooled factor shifts and per-condition marking shifts, drawn at final print width."""
-    factors, conds = parse_factor_and_condition_tables()
+    factors, conds, n_models = parse_factor_and_condition_tables()
 
     with plt.rc_context(PRINT_RC):
         fig, (ax1, ax2) = plt.subplots(
@@ -673,7 +679,7 @@ def make_fig3_factor_condition():
         ax1.set_xlim(-1.6, 3.9)
         ax1.set_ylim(-0.6, len(factors) - 0.4)
         ax1.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (pp, 95% CI)")
-        ax1.set_title("(a) Factor shifts (28 models pooled)", fontweight="bold")
+        ax1.set_title(f"(a) Factor shifts ({n_models} models pooled)", fontweight="bold")
 
         # Panel B: stigma marking M by condition, with facilitator shifts inside marked charts
         y_c = np.arange(len(conds))[::-1]
@@ -693,11 +699,11 @@ def make_fig3_factor_condition():
             ax2.plot([lo, lo], [y - 0.13, y + 0.13], color="#0F172A", linewidth=0.7, zorder=4)
             ax2.plot([hi, hi], [y - 0.13, y + 0.13], color="#0F172A", linewidth=0.7, zorder=4)
             if s:
-                x_txt = min(lo, f_pos[i], f_neg[i]) - 0.15
+                x_txt = min(lo, f_pos[i], f_neg[i]) - 0.25
                 ax2.text(x_txt, y, f"{_signed(d)}*", va="center", ha="right", fontsize=ANNOT_FS,
                          fontweight="bold", color="#0F172A")
             else:
-                x_txt = max(hi, f_pos[i], f_neg[i]) + 0.18
+                x_txt = max(hi, f_pos[i], f_neg[i]) + 0.22
                 ax2.text(x_txt, y, _signed(d), va="center", ha="left", fontsize=ANNOT_FS, color="#0F172A")
         ax2.scatter(f_pos, y_c, marker="^", s=13, color=PALETTE["teal"], edgecolor="#0F172A", linewidth=0.3,
                     zorder=5, label="$F^+$ equity, marked")
