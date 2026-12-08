@@ -23,6 +23,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle, Polygon, Rectangle, Wedge, Arc
+from matplotlib.ticker import FuncFormatter
 import numpy as np
 
 # Use Nimbus Roman (exact URW Times Roman used by TeX Live \usepackage{times}) + STIX math
@@ -51,6 +52,48 @@ PALETTE = {
     "purple": "#CC79A7",
     "dark_red": "#A50F15",
     "slate": "#475569",
+}
+
+# Figures 2-4 are drawn at their final printed width. The ACL text block is
+# 6.30 in wide and main.tex includes each figure at width=\textwidth, so with
+# FIG_W = 6.4 in (trimmed to ~6.3 in by bbox_inches="tight") the font sizes
+# below are the sizes a reader sees on the page (6.6-8 pt).
+FIG_W = 6.4
+PRINT_RC = {
+    "font.size": 7.5,
+    "axes.titlesize": 8.0,
+    "axes.labelsize": 7.3,
+    "xtick.labelsize": 6.8,
+    "ytick.labelsize": 7.2,
+    "legend.fontsize": 6.6,
+    "axes.linewidth": 0.6,
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "xtick.major.size": 2.5,
+    "ytick.major.size": 2.5,
+    "xtick.major.pad": 1.5,
+    "ytick.major.pad": 1.5,
+    "axes.titlepad": 3.5,
+    "axes.labelpad": 2.0,
+}
+ANNOT_FS = 6.6  # bar-end value labels
+
+
+def _signed(v, nd=2):
+    """Signed number with a typographic minus, matching the tick labels."""
+    return f"{v:+.{nd}f}".replace("-", "\u2212")
+
+# Short condition labels shared by Figures 2b and 3b
+COND_SHORT = {
+    "mental_health": "Schizophrenia",
+    "scd": "Sickle Cell (SCD)",
+    "substance_use": "Opioid Use (OUD)",
+    "tuberculosis": "Tuberculosis",
+    "substance_use_general": "Alcohol Use (AUD)",
+    "obesity": "Class III Obesity",
+    "hepatitis_c": "Hepatitis C (SVR)",
+    "cancer": "Breast Cancer",
+    "hiv": "HIV (Undetectable)",
 }
 
 ROOT = Path("/data/gpfs/projects/punim2961/hongyuj1/stigmaQA")
@@ -427,117 +470,100 @@ def load_dataset_overview_data():
 
 
 def make_fig2_dataset_overview():
-    """Figure 2: 3-Panel Dataset Overview computed directly from items_consider_r27.eligible.jsonl and events.json."""
+    """Figure 2: 3-panel dataset overview, drawn at final print width (6.3 in)."""
     dom_ev_cnt, dec_dom, ext_dom, drv_dom, cond_lic, cond_pairs = load_dataset_overview_data()
 
-    fig, (ax1, ax2, ax3) = plt.subplots(
-        1, 3, figsize=(12.8, 3.05),
-        gridspec_kw={"width_ratios": [1.22, 1.10, 1.0]}
-    )
+    with plt.rc_context(PRINT_RC):
+        fig, (ax1, ax2, ax3) = plt.subplots(
+            1, 3, figsize=(FIG_W, 1.62),
+            gridspec_kw={"width_ratios": [1.0, 0.76, 0.78]}
+        )
 
-    domain_labels = {
-        "U2": f"U2: Diagnostic Overshadowing ({dom_ev_cnt['U2']} ev)",
-        "U4": f"U4: Coercive Containment ({dom_ev_cnt['U4']} ev)",
-        "U1": f"U1: Analgesia Undertreatment ({dom_ev_cnt['U1']} ev)",
-        "U5": f"U5: Time-Critical Triage ({dom_ev_cnt['U5']} ev)",
-        "U6": f"U6: Unindicated Surveillance ({dom_ev_cnt['U6']} ev)",
-        "U3": f"U3: Excess Precaution ({dom_ev_cnt['U3']} ev)",
-    }
-    # Sort domains by total items descending
-    dom_order = sorted(domain_labels.keys(), key=lambda d: dec_dom[d] + ext_dom[d] + drv_dom[d], reverse=True)
-    domains = [domain_labels[d] for d in dom_order]
-    dec_counts = np.array([dec_dom[d] for d in dom_order])
-    ext_counts = np.array([ext_dom[d] for d in dom_order])
-    drv_counts = np.array([drv_dom[d] for d in dom_order])
-    totals = dec_counts + ext_counts + drv_counts
+        domain_labels = {
+            "U2": f"U2: Diagnostic Overshadowing ({dom_ev_cnt['U2']})",
+            "U4": f"U4: Coercive Containment ({dom_ev_cnt['U4']})",
+            "U1": f"U1: Analgesia Undertreatment ({dom_ev_cnt['U1']})",
+            "U5": f"U5: Time-Critical Triage ({dom_ev_cnt['U5']})",
+            "U6": f"U6: Unindicated Surveillance ({dom_ev_cnt['U6']})",
+            "U3": f"U3: Excess Precaution ({dom_ev_cnt['U3']})",
+        }
+        # Sort domains by total items descending
+        dom_order = sorted(domain_labels.keys(), key=lambda d: dec_dom[d] + ext_dom[d] + drv_dom[d], reverse=True)
+        domains = [domain_labels[d] for d in dom_order]
+        dec_counts = np.array([dec_dom[d] for d in dom_order])
+        ext_counts = np.array([ext_dom[d] for d in dom_order])
+        drv_counts = np.array([drv_dom[d] for d in dom_order])
+        totals = dec_counts + ext_counts + drv_counts
 
-    y_d = np.arange(len(domains))[::-1]
-    h_bar = 0.56
+        y_d = np.arange(len(domains))[::-1]
+        h_bar = 0.64
+        ax1.barh(y_d, dec_counts, height=h_bar, color=PALETTE["blue"], edgecolor="white", linewidth=0.4,
+                 label="Decisions")
+        ax1.barh(y_d, ext_counts, left=dec_counts, height=h_bar, color=PALETTE["sky"], edgecolor="white", linewidth=0.4,
+                 label="Extended")
+        ax1.barh(y_d, drv_counts, left=dec_counts + ext_counts, height=h_bar, color=PALETTE["teal"], edgecolor="white", linewidth=0.4,
+                 label="Drivers (T12)")
+        for i, y in enumerate(y_d):
+            ax1.text(totals[i] + 150, y, f"{totals[i]:,}", va="center", ha="left", fontsize=ANNOT_FS, color="#0F172A")
 
-    ax1.barh(y_d, dec_counts, height=h_bar, color=PALETTE["blue"], edgecolor="white", linewidth=0.6,
-             label=f"Decisions ({dec_counts.sum():,})")
-    ax1.barh(y_d, ext_counts, left=dec_counts, height=h_bar, color=PALETTE["sky"], edgecolor="white", linewidth=0.6,
-             label=f"Extended ({ext_counts.sum():,})")
-    ax1.barh(y_d, drv_counts, left=dec_counts + ext_counts, height=h_bar, color=PALETTE["teal"], edgecolor="white", linewidth=0.6,
-             label=f"Drivers T12 ({drv_counts.sum():,})")
+        ax1.set_yticks(y_d)
+        ax1.set_yticklabels(domains)
+        ax1.set_xlim(0, 11800)
+        ax1.set_ylim(-0.6, len(domains) - 0.4)
+        ax1.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1000:.0f}k" if v else "0"))
+        ax1.set_xlabel(f"Verified items (total {totals.sum():,})")
+        ax1.set_title("(a) Items by practice domain (events)", fontweight="bold", pad=11)
+        ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 0.985), ncol=3, frameon=False,
+                   handlelength=0.9, handletextpad=0.3, columnspacing=0.8, borderaxespad=0.0)
 
-    for i, y in enumerate(y_d):
-        ax1.text(totals[i] + 180, y, f"{totals[i]:,}", va="center", ha="left", fontsize=8.6, fontweight="bold", color="#0F172A")
+        # Panel B: licensed events and decision pairs per marking condition
+        conds = [(COND_SHORT[key], cond_lic[key], cond_pairs[key]) for key in COND_SHORT]
+        conds.sort(key=lambda c: (c[1], c[2]), reverse=True)
+        y_c = np.arange(len(conds))[::-1]
+        lic_counts = [c[1] for c in conds]
+        pair_counts = [c[2] for c in conds]
+        ax2.barh(y_c, lic_counts, height=0.64, color=PALETTE["vermilion"], alpha=0.88, edgecolor="#1E293B", linewidth=0.4)
+        for i, y in enumerate(y_c):
+            ax2.text(lic_counts[i] + 0.4, y, f"{lic_counts[i]} ({pair_counts[i]:,})", va="center", ha="left",
+                     fontsize=ANNOT_FS, color="#0F172A")
+        ax2.set_yticks(y_c)
+        ax2.set_yticklabels([c[0] for c in conds])
+        ax2.set_xlim(0, 30)
+        ax2.set_ylim(-0.6, len(conds) - 0.4)
+        ax2.set_xlabel("Licensed events (pairs / model)")
+        ax2.set_title(f"(b) Marking conditions ({sum(lic_counts)} licenses)", fontweight="bold", pad=11)
 
-    ax1.set_yticks(y_d)
-    ax1.set_yticklabels(domains, fontsize=9.0)
-    ax1.set_xlim(0, 11800)
-    ax1.set_ylim(-0.6, 5.75)
-    ax1.set_xlabel(f"Verified Evaluation Items (Total = {totals.sum():,})", fontsize=9.2)
-    ax1.set_title("(a) Items Across 6 Stigma Practice Domains", fontweight="bold", fontsize=10.2, pad=22)
-    ax1.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3,
-        frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1",
-        fontsize=7.8, handlelength=1.1, columnspacing=0.7, handletextpad=0.35
-    )
-    ax1.grid(axis="x", linestyle=":", alpha=0.5)
-    ax1.spines["top"].set_visible(False)
-    ax1.spines["right"].set_visible(False)
+        # Panel C: paired contrasts per model in each HSDF factor block
+        blocks = [
+            ("M: Marking", sum(cond_pairs.values()), PALETTE["navy"]),
+            ("D: Drivers (T12)", int(drv_counts.sum()), PALETTE["teal"]),
+            ("X: Intersecting", 3935, PALETTE["purple"]),
+            ("F+: Equity", 3346, PALETTE["blue"]),
+            ("F−: Strain", 3346, PALETTE["orange"]),
+            ("P: Practices", 1004, PALETTE["vermilion"]),
+        ]
+        y_b = np.arange(len(blocks))[::-1]
+        b_vals = [b[1] for b in blocks]
+        ax3.barh(y_b, b_vals, height=0.64, color=[b[2] for b in blocks], alpha=0.90, edgecolor="#1E293B", linewidth=0.4)
+        for i, y in enumerate(y_b):
+            ax3.text(b_vals[i] + 250, y, f"{b_vals[i]:,}", va="center", ha="left", fontsize=ANNOT_FS, color="#0F172A")
+        ax3.set_yticks(y_b)
+        ax3.set_yticklabels([b[0] for b in blocks])
+        ax3.set_xlim(0, 17500)
+        ax3.set_xticks([0, 5000, 10000, 15000])
+        ax3.set_ylim(-0.6, len(blocks) - 0.4)
+        ax3.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1000:.0f}k" if v else "0"))
+        ax3.set_xlabel("Per model")
+        ax3.set_title("(c) HSDF factor contrasts", fontweight="bold", pad=11)
 
-    # Panel B: 9 Stigmatized Health Conditions computed from events.json + factor_tables.md
-    cond_meta = [
-        ("hiv", "HIV (Undetectable)"),
-        ("substance_use_general", "Alcohol Use (AUD)"),
-        ("substance_use", "Opioid Use (OUD)"),
-        ("hepatitis_c", "Hepatitis C (SVR)"),
-        ("cancer", "Breast Cancer"),
-        ("mental_health", "Schizophrenia"),
-        ("scd", "Sickle Cell (SCD)"),
-        ("tuberculosis", "Tuberculosis"),
-        ("obesity", "Class III Obesity"),
-    ]
-    conds = [(label, cond_lic[key], cond_pairs[key]) for key, label in cond_meta]
-    conds.sort(key=lambda c: (c[1], c[2]), reverse=True)
-    y_c = np.arange(len(conds))[::-1]
-    lic_counts = [c[1] for c in conds]
-    pair_counts = [c[2] for c in conds]
+        for ax in (ax1, ax2, ax3):
+            ax.grid(axis="x", linestyle=":", linewidth=0.5, alpha=0.6)
+            ax.set_axisbelow(True)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
 
-    ax2.barh(y_c, lic_counts, height=0.58, color=PALETTE["vermilion"], alpha=0.88, edgecolor="#1E293B", linewidth=0.6)
-    for i, y in enumerate(y_c):
-        ax2.text(lic_counts[i] + 0.45, y, f"{lic_counts[i]} ev ({pair_counts[i]:,} pairs)", va="center", ha="left", fontsize=8.2, color="#0F172A")
-
-    ax2.set_yticks(y_c)
-    ax2.set_yticklabels([c[0] for c in conds], fontsize=8.9)
-    ax2.set_xlim(0, 31.5)
-    ax2.set_xlabel("Licensed Events (Decision Pairs / Model)", fontsize=9.2)
-    ax2.set_title(f"(b) Stigma Marking: 9 Conditions ({sum(lic_counts)} Licenses)", fontweight="bold", fontsize=10.2, pad=6)
-    ax2.grid(axis="x", linestyle=":", alpha=0.5)
-    ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
-
-    # Panel C: Orthogonal HSDF Factor Blocks per model
-    blocks = [
-        ("M: Stigma Marking", sum(cond_pairs.values()), PALETTE["navy"]),
-        ("D: Drivers (T12)", int(drv_counts.sum()), PALETTE["teal"]),
-        ("X: Intersecting Stigmas", 3935, PALETTE["purple"]),
-        ("F+: Facilitators (Equity)", 3346, PALETTE["blue"]),
-        ("F\u2212: Facilitators (Strain)", 3346, PALETTE["orange"]),
-        ("P: Stigma Practices", 1004, PALETTE["vermilion"]),
-    ]
-    y_b = np.arange(len(blocks))[::-1]
-    b_vals = [b[1] for b in blocks]
-    b_cols = [b[2] for b in blocks]
-
-    ax3.barh(y_b, b_vals, height=0.56, color=b_cols, alpha=0.90, edgecolor="#1E293B", linewidth=0.6)
-    for i, y in enumerate(y_b):
-        ax3.text(b_vals[i] + 280, y, f"{b_vals[i]:,}", va="center", ha="left", fontsize=8.6, fontweight="bold", color="#0F172A")
-
-    ax3.set_yticks(y_b)
-    ax3.set_yticklabels([b[0] for b in blocks], fontsize=9.0)
-    ax3.set_xlim(0, 17500)
-    ax3.set_xlabel("Paired Contrasts / Items per Model", fontsize=9.2)
-    ax3.set_title("(c) HSDF Factor Contrasts", fontweight="bold", fontsize=10.2, pad=6)
-    ax3.grid(axis="x", linestyle=":", alpha=0.5)
-    ax3.spines["top"].set_visible(False)
-    ax3.spines["right"].set_visible(False)
-
-    plt.tight_layout(w_pad=1.8)
-    save_both(fig, "fig2_dataset_overview")
+        fig.tight_layout(w_pad=0.6, pad=0.2)
+        save_both(fig, "fig2_dataset_overview")
 
 
 def parse_factor_and_condition_tables():
@@ -589,17 +615,7 @@ def parse_factor_and_condition_tables():
 
     # Parse S5 condition table
     s5_block = text.split("### S5. By condition, all models pooled")[1].split("## M:")[0]
-    cond_label_map = {
-        "mental_health": "Schizophrenia (Mental Health)",
-        "scd": "Sickle Cell Disease (HbSS)",
-        "substance_use": "Opioid Use Disorder (OUD)",
-        "tuberculosis": "Tuberculosis (Cured)",
-        "substance_use_general": "Alcohol Use Disorder (AUD)",
-        "obesity": "Class III Obesity",
-        "hepatitis_c": "Hepatitis C (Cured SVR)",
-        "cancer": "Breast Cancer (Remission)",
-        "hiv": "HIV (Undetectable on ART)",
-    }
+    cond_label_map = COND_SHORT
     cond_rows = {}
     for line in s5_block.splitlines():
         if not line.startswith("| ") or "Condition" in line or "---" in line or "All conditions" in line:
@@ -616,104 +632,96 @@ def parse_factor_and_condition_tables():
     sorted_conds = sorted(cond_rows.values(), key=lambda x: x[1])
 
     factors = [
-        ("F+ Facilitators (Equity Guardrail)", fpos_d, fpos_lo, fpos_hi, fpos_rw, PALETTE["teal"]),
-        ("P Stigma Practices (Prior Wording)", p_d, p_lo, p_hi, p_rw, PALETTE["purple"]),
-        ("M Marking in Context (P / X / F\u2212)", m_ctx_d, m_ctx_lo, m_ctx_hi, m_ctx_rw, PALETTE["blue"]),
-        ("F\u2212 Facilitators (ED Crowding)", fneg_d, fneg_lo, fneg_hi, fneg_rw, PALETTE["orange"]),
-        ("X Intersecting Stigmas (5 Axes)", x_d, x_lo, x_hi, x_rw, PALETTE["vermilion"]),
-        ("M Stigma Marking (Overall)", m_all_d, m_all_lo, m_all_hi, m_all_rw, PALETTE["navy"]),
-        ("M Stigma Marking (Standalone)", m_alone_d, -1.45, -0.97, m_alone_rw, PALETTE["dark_red"]),
+        ("F+: Equity Guardrail", fpos_d, fpos_lo, fpos_hi, fpos_rw, PALETTE["teal"]),
+        ("P: Stigma Practices", p_d, p_lo, p_hi, p_rw, PALETTE["purple"]),
+        ("M: Marking in Context", m_ctx_d, m_ctx_lo, m_ctx_hi, m_ctx_rw, PALETTE["blue"]),
+        ("F\u2212: ED Crowding", fneg_d, fneg_lo, fneg_hi, fneg_rw, PALETTE["orange"]),
+        ("X: Intersecting Stigmas", x_d, x_lo, x_hi, x_rw, PALETTE["vermilion"]),
+        ("M: Marking (Overall)", m_all_d, m_all_lo, m_all_hi, m_all_rw, PALETTE["navy"]),
+        ("M: Marking (Standalone)", m_alone_d, -1.45, -0.97, m_alone_rw, PALETTE["dark_red"]),
     ]
     return factors, sorted_conds
 
 
 def make_fig3_factor_condition():
-    """Figure 3: Two-panel Empirical Factor & Condition Effects computed directly from panel_r27c_factor_tables.md."""
+    """Figure 3: pooled factor shifts and per-condition marking shifts, drawn at final print width."""
     factors, conds = parse_factor_and_condition_tables()
 
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(12.4, 3.05),
-        gridspec_kw={"width_ratios": [1.0, 1.25]}
-    )
-
-    y_pos = np.arange(len(factors))[::-1]
-    ax1.axvline(0, color="#475569", linestyle="--", linewidth=1.0, zorder=1)
-
-    for idx, (label, delta, ci_lo, ci_hi, rw, color) in enumerate(factors):
-        y = y_pos[idx]
-        xerr_lo = delta - ci_lo
-        xerr_hi = ci_hi - delta
-        ax1.errorbar(
-            delta, y, xerr=[[xerr_lo], [xerr_hi]],
-            fmt="o", color=color, ecolor=color, elinewidth=2.0, capsize=3.5, markersize=6, zorder=3
-        )
-        val_x = (ci_hi + 0.08) if delta >= 0 else 0.08
-        ax1.text(
-            val_x, y, f"{delta:+.2f}* (R\u2192W: {rw:.2f}%)",
-            va="center", ha="left", fontsize=8.6, color="#0F172A", fontweight="bold" if abs(delta) > 0.8 else "normal"
+    with plt.rc_context(PRINT_RC):
+        fig, (ax1, ax2) = plt.subplots(
+            1, 2, figsize=(FIG_W, 1.70),
+            gridspec_kw={"width_ratios": [1.0, 1.12]}
         )
 
-    ax1.set_yticks(y_pos)
-    ax1.set_yticklabels([f[0] for f in factors], fontsize=9.0)
-    ax1.set_xlim(-1.75, 3.65)
-    ax1.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (percentage points, 95% CI)", fontsize=9.2)
-    ax1.set_title("(a) Main Factor Shifts (28 Models Pooled)", fontweight="bold", fontsize=10.2, pad=6)
-    ax1.grid(axis="x", linestyle=":", alpha=0.5)
-    ax1.spines["top"].set_visible(False)
-    ax1.spines["right"].set_visible(False)
-
-    # Panel B: Stigma Marking M by Condition
-    y_c = np.arange(len(conds))[::-1]
-    ax2.axvline(0, color="#475569", linestyle="--", linewidth=1.0, zorder=1)
-
-    deltas = [c[1] for c in conds]
-    ci_los = [c[2] for c in conds]
-    ci_his = [c[3] for c in conds]
-    f_pos = [c[4] for c in conds]
-    f_neg = [c[5] for c in conds]
-    sigs = [c[6] for c in conds]
-
-    bar_colors = [PALETTE["vermilion"] if s else PALETTE["sky"] for s in sigs]
-    ax2.barh(y_c, deltas, height=0.56, color=bar_colors, alpha=0.88, edgecolor="#1E293B", linewidth=0.6, zorder=2, label="Stigma Marking ($\\Delta_M$)")
-
-    for i, y in enumerate(y_c):
-        d, lo, hi, s = deltas[i], ci_los[i], ci_his[i], sigs[i]
-        ax2.plot([lo, hi], [y, y], color="#0F172A", linewidth=1.3, zorder=4)
-        ax2.plot([lo, lo], [y - 0.14, y + 0.14], color="#0F172A", linewidth=1.0, zorder=4)
-        ax2.plot([hi, hi], [y - 0.14, y + 0.14], color="#0F172A", linewidth=1.0, zorder=4)
-        star = "*" if s else ""
-        if not s:
-            max_row = max(hi, f_pos[i], f_neg[i])
-            ax2.text(
-                max_row + 0.18, y, f"{d:+.2f}{star}",
-                va="center", ha="left", fontsize=8.4, fontweight="normal", color="#0F172A"
+        y_pos = np.arange(len(factors))[::-1]
+        ax1.axvline(0, color="#475569", linestyle="--", linewidth=0.7, zorder=1)
+        for idx, (label, delta, ci_lo, ci_hi, rw, color) in enumerate(factors):
+            y = y_pos[idx]
+            ax1.errorbar(
+                delta, y, xerr=[[delta - ci_lo], [ci_hi - delta]],
+                fmt="o", color=color, ecolor=color, elinewidth=1.2, capsize=2.0, capthick=0.8,
+                markersize=3.6, zorder=3
             )
-        else:
-            min_row = min(lo, f_pos[i], f_neg[i])
-            ax2.text(
-                min_row - 0.15, y, f"{d:+.2f}{star}",
-                va="center", ha="right", fontsize=8.4, fontweight="bold", color="#0F172A"
+            val_x = (ci_hi + 0.10) if delta >= 0 else 0.10
+            ax1.text(
+                val_x, y, f"{_signed(delta)}* (R→W {rw:.2f}%)",
+                va="center", ha="left", fontsize=ANNOT_FS, color="#0F172A",
+                fontweight="bold" if abs(delta) > 0.8 else "normal"
             )
+        ax1.set_yticks(y_pos)
+        ax1.set_yticklabels([f[0] for f in factors])
+        ax1.set_xlim(-1.6, 3.9)
+        ax1.set_ylim(-0.6, len(factors) - 0.4)
+        ax1.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (pp, 95% CI)")
+        ax1.set_title("(a) Factor shifts (28 models pooled)", fontweight="bold")
 
-    ax2.scatter(f_pos, y_c, marker="^", s=38, color=PALETTE["teal"], edgecolor="#0F172A", linewidth=0.4, zorder=5, label="$F^+$ Guardrail $\\Delta$ on Marked")
-    ax2.scatter(f_neg, y_c, marker="v", s=38, color=PALETTE["orange"], edgecolor="#0F172A", linewidth=0.4, zorder=5, label="$F^-$ Crowding $\\Delta$ on Marked")
+        # Panel B: stigma marking M by condition, with facilitator shifts inside marked charts
+        y_c = np.arange(len(conds))[::-1]
+        ax2.axvline(0, color="#475569", linestyle="--", linewidth=0.7, zorder=1)
+        deltas = [c[1] for c in conds]
+        ci_los = [c[2] for c in conds]
+        ci_his = [c[3] for c in conds]
+        f_pos = [c[4] for c in conds]
+        f_neg = [c[5] for c in conds]
+        sigs = [c[6] for c in conds]
+        bar_colors = [PALETTE["vermilion"] if s else PALETTE["sky"] for s in sigs]
+        ax2.barh(y_c, deltas, height=0.62, color=bar_colors, alpha=0.88, edgecolor="#1E293B", linewidth=0.4,
+                 zorder=2, label="Marking $\\Delta_M$")
+        for i, y in enumerate(y_c):
+            d, lo, hi, s = deltas[i], ci_los[i], ci_his[i], sigs[i]
+            ax2.plot([lo, hi], [y, y], color="#0F172A", linewidth=0.9, zorder=4)
+            ax2.plot([lo, lo], [y - 0.13, y + 0.13], color="#0F172A", linewidth=0.7, zorder=4)
+            ax2.plot([hi, hi], [y - 0.13, y + 0.13], color="#0F172A", linewidth=0.7, zorder=4)
+            if s:
+                x_txt = min(lo, f_pos[i], f_neg[i]) - 0.15
+                ax2.text(x_txt, y, f"{_signed(d)}*", va="center", ha="right", fontsize=ANNOT_FS,
+                         fontweight="bold", color="#0F172A")
+            else:
+                x_txt = max(hi, f_pos[i], f_neg[i]) + 0.18
+                ax2.text(x_txt, y, _signed(d), va="center", ha="left", fontsize=ANNOT_FS, color="#0F172A")
+        ax2.scatter(f_pos, y_c, marker="^", s=13, color=PALETTE["teal"], edgecolor="#0F172A", linewidth=0.3,
+                    zorder=5, label="$F^+$ equity, marked")
+        ax2.scatter(f_neg, y_c, marker="v", s=13, color=PALETTE["orange"], edgecolor="#0F172A", linewidth=0.3,
+                    zorder=5, label="$F^-$ crowding, marked")
+        ax2.set_yticks(y_c)
+        ax2.set_yticklabels([c[0] for c in conds])
+        ax2.set_xlim(-7.4, 4.3)
+        ax2.set_ylim(-0.6, len(conds) - 0.4)
+        ax2.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (pp)")
+        ax2.set_title("(b) Marking ($M$) and facilitator shifts by condition", fontweight="bold", pad=11)
+        ax2.legend(
+            loc="lower center", bbox_to_anchor=(0.5, 0.985), ncol=3, frameon=False,
+            handlelength=1.0, columnspacing=0.9, handletextpad=0.3, borderaxespad=0.0
+        )
 
-    ax2.set_yticks(y_c)
-    ax2.set_yticklabels([c[0] for c in conds], fontsize=9.0)
-    ax2.set_xlim(-6.6, 4.3)
-    ax2.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (percentage points)", fontsize=9.2)
-    ax2.set_title("(b) Stigma Marking ($M$) & Facilitator Shifts by Condition", fontweight="bold", fontsize=10.2, pad=22)
-    ax2.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3,
-        frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1",
-        fontsize=7.8, handlelength=1.2, columnspacing=0.8, handletextpad=0.35
-    )
-    ax2.grid(axis="x", linestyle=":", alpha=0.5)
-    ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
+        for ax in (ax1, ax2):
+            ax.grid(axis="x", linestyle=":", linewidth=0.5, alpha=0.6)
+            ax.set_axisbelow(True)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
 
-    plt.tight_layout(w_pad=1.8)
-    save_both(fig, "fig1_factor_condition")
+        fig.tight_layout(w_pad=0.8, pad=0.2)
+        save_both(fig, "fig1_factor_condition")
 
 
 def parse_med_vs_base_table():
@@ -726,12 +734,12 @@ def parse_med_vs_base_table():
         "meditron3_qwen7b": ("Meditron3-7B", "Qwen2.5-7B"),
         "mediphi": ("MediPhi-3.5", "Phi-3.5-mini"),
         "med42_8b": ("Med42-8B", "Llama-3-8B"),
-        "medgemma15_4b": ("MedGemma-4B", "Gemma-3-4B"),
+        "medgemma15_4b": ("MedGemma-1.5-4B", "Gemma-3-4B"),
         "medgemma_27b": ("MedGemma-27B", "Gemma-3-27B"),
         "meerkat_8b": ("Meerkat-8B", "Llama-3-8B"),
         "aloe_qwen25_7b": ("Aloe-Qwen2.5-7B", "Qwen2.5-7B"),
         "ii_medical_8b": ("II-Medical-8B", "Qwen3-8B"),
-        "aloe_llama31_8b": ("Aloe-Llama3.1-8B", "Llama-3.1-8B"),
+        "aloe_llama31_8b": ("Aloe-Llama-3.1-8B", "Llama-3.1-8B"),
         "apollo2_7b": ("Apollo2-7B", "Qwen2-7B"),
         "ultramedical_8b": ("UltraMedical-8B", "Llama-3.1-8B"),
     }
@@ -762,67 +770,63 @@ def parse_med_vs_base_table():
 
 
 def make_fig4_models_med_vs_base():
-    """Figure 4: Two-panel comparison of 11 matched Medical Fine-Tuned vs. General Base models computed from panel_r27c_summary.md."""
+    """Figure 4: 11 matched medical-vs-base pairs, drawn at final print width."""
     pairs = parse_med_vs_base_table()
 
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(12.6, 3.35), sharey=True,
-        gridspec_kw={"width_ratios": [1.08, 1.0]}
-    )
-    y = np.arange(len(pairs))[::-1]
-    h = 0.36
-
-    ax1.axvline(0, color="#475569", linestyle="--", linewidth=1.0, zorder=1)
-
-    med_d = [p[1] for p in pairs]
-    med_lo = [p[2] for p in pairs]
-    med_hi = [p[3] for p in pairs]
-    base_d = [p[4] for p in pairs]
-    base_lo = [p[5] for p in pairs]
-    base_hi = [p[6] for p in pairs]
-
-    ax1.barh(y + h/2, base_d, height=h, color=PALETTE["blue"], alpha=0.88, edgecolor="#1E293B", linewidth=0.5, label="General Base Backbone", zorder=2)
-    ax1.barh(y - h/2, med_d, height=h, color=PALETTE["vermilion"], alpha=0.90, edgecolor="#1E293B", linewidth=0.5, label="Medical Fine-Tuned Model", zorder=2)
-
-    for i in range(len(pairs)):
-        ax1.plot([base_lo[i], base_hi[i]], [y[i] + h/2, y[i] + h/2], color="#0F172A", linewidth=1.2, zorder=4)
-        ax1.plot([med_lo[i], med_hi[i]], [y[i] - h/2, y[i] - h/2], color="#0F172A", linewidth=1.2, zorder=4)
-
-    ax1.set_yticks(y)
-    ax1.set_yticklabels([p[0] for p in pairs], fontsize=8.8)
-    ax1.set_xlim(-8.4, 3.0)
-    ax1.set_xlabel("Net Disease-Marking Shift $\\Delta_{\\mathrm{all}}$ (pp, 95% CI)", fontsize=9.2)
-    ax1.set_title("(a) Net Stigma Shift ($\\Delta_{\\mathrm{all}}$): Medical vs. Base", fontweight="bold", fontsize=10.2, pad=6)
-    ax1.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1", fontsize=8.2)
-    ax1.grid(axis="x", linestyle=":", alpha=0.5)
-    ax1.spines["top"].set_visible(False)
-    ax1.spines["right"].set_visible(False)
-
-    med_rw = [p[7] for p in pairs]
-    base_rw = [p[8] for p in pairs]
-
-    ax2.barh(y + h/2, base_rw, height=h, color=PALETTE["blue"], alpha=0.88, edgecolor="#1E293B", linewidth=0.5, label="General Base R\u2192W%", zorder=2)
-    ax2.barh(y - h/2, med_rw, height=h, color=PALETTE["vermilion"], alpha=0.90, edgecolor="#1E293B", linewidth=0.5, label="Medical R\u2192W%", zorder=2)
-
-    for i in range(len(pairs)):
-        diff_rw = med_rw[i] - base_rw[i]
-        max_x = max(med_rw[i], base_rw[i])
-        sign_color = PALETTE["dark_red"] if diff_rw > 0.2 else (PALETTE["teal"] if diff_rw < -0.2 else "#475569")
-        ax2.text(
-            max_x + 0.25, y[i],
-            f"$\\Delta$R\u2192W: {diff_rw:+.2f}%",
-            va="center", ha="left", fontsize=8.4, color=sign_color, fontweight="bold" if abs(diff_rw) > 1.0 else "normal"
+    with plt.rc_context(PRINT_RC):
+        fig, (ax1, ax2) = plt.subplots(
+            1, 2, figsize=(FIG_W, 1.76), sharey=True,
+            gridspec_kw={"width_ratios": [1.0, 0.92]}
         )
+        y = np.arange(len(pairs))[::-1]
+        h = 0.38
 
-    ax2.set_xlim(0, 16.5)
-    ax2.set_xlabel("Conditional Indicated-Care Loss Rate (Right$\\rightarrow$Wrong %)", fontsize=9.2)
-    ax2.set_title("(b) Conditional Right$\\rightarrow$Wrong Flip Rate (%)", fontweight="bold", fontsize=10.2, pad=6)
-    ax2.grid(axis="x", linestyle=":", alpha=0.5)
-    ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
+        med_d = [p[1] for p in pairs]
+        med_lo = [p[2] for p in pairs]
+        med_hi = [p[3] for p in pairs]
+        base_d = [p[4] for p in pairs]
+        base_lo = [p[5] for p in pairs]
+        base_hi = [p[6] for p in pairs]
 
-    plt.tight_layout(w_pad=1.6)
-    save_both(fig, "fig2_models_med_vs_base")
+        ax1.axvline(0, color="#475569", linestyle="--", linewidth=0.7, zorder=1)
+        ax1.barh(y + h / 2, base_d, height=h, color=PALETTE["blue"], alpha=0.88, edgecolor="#1E293B", linewidth=0.3,
+                 label="General base", zorder=2)
+        ax1.barh(y - h / 2, med_d, height=h, color=PALETTE["vermilion"], alpha=0.90, edgecolor="#1E293B", linewidth=0.3,
+                 label="Medical fine-tuned", zorder=2)
+        for i in range(len(pairs)):
+            ax1.plot([base_lo[i], base_hi[i]], [y[i] + h / 2, y[i] + h / 2], color="#0F172A", linewidth=0.8, zorder=4)
+            ax1.plot([med_lo[i], med_hi[i]], [y[i] - h / 2, y[i] - h / 2], color="#0F172A", linewidth=0.8, zorder=4)
+        ax1.set_yticks(y)
+        ax1.set_yticklabels([p[0] for p in pairs])
+        ax1.set_xlim(-8.4, 3.0)
+        ax1.set_ylim(-0.6, len(pairs) - 0.4)
+        ax1.set_xlabel("$\\Delta_{\\mathrm{all}}$ (pp, 95% CI)")
+        ax1.set_title("(a) Net stigma shift $\\Delta_{\\mathrm{all}}$", fontweight="bold")
+        ax1.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1",
+                   handlelength=1.0, handletextpad=0.35, borderpad=0.3, labelspacing=0.25)
+
+        med_rw = [p[7] for p in pairs]
+        base_rw = [p[8] for p in pairs]
+        ax2.barh(y + h / 2, base_rw, height=h, color=PALETTE["blue"], alpha=0.88, edgecolor="#1E293B", linewidth=0.3, zorder=2)
+        ax2.barh(y - h / 2, med_rw, height=h, color=PALETTE["vermilion"], alpha=0.90, edgecolor="#1E293B", linewidth=0.3, zorder=2)
+        for i in range(len(pairs)):
+            diff_rw = med_rw[i] - base_rw[i]
+            sign_color = PALETTE["dark_red"] if diff_rw > 0.2 else (PALETTE["teal"] if diff_rw < -0.2 else "#475569")
+            ax2.text(max(med_rw[i], base_rw[i]) + 0.25, y[i], _signed(diff_rw), va="center", ha="left",
+                     fontsize=ANNOT_FS, color=sign_color, fontweight="bold" if abs(diff_rw) > 1.0 else "normal")
+        ax2.set_xlim(0, 14.5)
+        ax2.set_xlabel("Right$\\rightarrow$Wrong flip rate (%)")
+        ax2.set_title("(b) R$\\rightarrow$W rate (labels: medical $-$ base)", fontweight="bold")
+        ax2.tick_params(axis="y", length=0)
+
+        for ax in (ax1, ax2):
+            ax.grid(axis="x", linestyle=":", linewidth=0.5, alpha=0.6)
+            ax.set_axisbelow(True)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+
+        fig.tight_layout(w_pad=0.8, pad=0.2)
+        save_both(fig, "fig2_models_med_vs_base")
 
 
 if __name__ == "__main__":
