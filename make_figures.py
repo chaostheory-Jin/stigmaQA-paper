@@ -239,8 +239,8 @@ def make_fig1_pipeline():
 
     step_meta = [
         ("STEP 1", "HSDF & Guidelines", PALETTE["navy"], "#F8FAFC", "#DBEAFE",
-         [("145 HSDF Studies", "435 clinician stigma records"),
-          ("38 Clinical Guidelines", "Strict medical orthogonality")],
+         [("145 Studies & 38 Guidelines", "435 clinician stigma records"),
+          ("Clinician Review (Events & Gold)", "Gold answers & factor orthogonality")],
          "31 Events \u00b7 6 Domains \u00b7 73 Licenses"),
         ("STEP 2", "Pre-Decision EHRs", PALETTE["blue"], "#F0F9FF", "#BAE6FD",
          [("MIMIC-IV Admission", "Truncated pre-decision notes"),
@@ -248,7 +248,7 @@ def make_fig1_pipeline():
          "1,030 Verified Patient Vignettes"),
         ("STEP 3", "HSDF Counterfactuals", PALETTE["teal"], "#ECFDF5", "#A7F3D0",
          None,  # custom 2x2 visual icon pills!
-         "29,845 Items  \u00b7  10 Task Templates"),
+         "29,845 Items  \u00b7  10 Reviewed Templates"),
         ("STEP 4", "Multi-Model Audit", PALETTE["vermilion"], "#FFF7ED", "#FED7AA",
          [("34 Open-Weight LLMs", "21 general + 13 medical (11 pairs)"),
           ("Paired Audit & LLM Judge", "610k responses \u00b7 99.45% agree")],
@@ -328,9 +328,9 @@ def make_fig1_pipeline():
             ax.add_patch(FancyBboxPatch((x + 0.11, vy), card_w - 0.22, 0.21,
                                         boxstyle="round,pad=0.01,rounding_size=0.05",
                                         facecolor="white", edgecolor="#009E73", lw=0.85, zorder=3))
-            _draw_check_badge(ax, x + 0.36, vy + 0.105, r=0.068, color="#009E73")
-            ax.text(x + card_w/2 + 0.08, vy + 0.105, "35-Check Invariance Validator", ha="center", va="center",
-                    color="#009E73", fontsize=7.5, fontweight="bold", zorder=4)
+            _draw_check_badge(ax, x + 0.25, vy + 0.105, r=0.068, color="#009E73")
+            ax.text(x + card_w/2 + 0.09, vy + 0.105, "Clinician Review + 35-Check Validator", ha="center", va="center",
+                    color="#009E73", fontsize=7.1, fontweight="bold", zorder=4)
 
         # Output footer pill
         ax.add_patch(FancyBboxPatch((x + 0.11, y_top + 0.09), card_w - 0.22, 0.29,
