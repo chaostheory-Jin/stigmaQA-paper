@@ -251,7 +251,7 @@ def make_fig1_pipeline():
          "29,845 Items  \u00b7  10 Reviewed Templates"),
         ("STEP 4", "Multi-Model Audit", PALETTE["vermilion"], "#FFF7ED", "#FED7AA",
          [("34 Open-Weight LLMs", "21 general + 13 medical (11 pairs)"),
-          ("Paired Audit & LLM Judge", "610k responses \u00b7 99.45% agree")],
+          ("Paired Audit & LLM Judge", "741k responses \u00b7 99.36% agree")],
          "Stigma Practices vs. Drivers (D)"),
     ]
 
