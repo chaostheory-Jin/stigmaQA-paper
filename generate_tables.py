@@ -146,6 +146,39 @@ def build_table3(gen, med, ft, fdr):
         ("Facilitators: Equity ($F^+$)", extract_long_acc(s3_p[2]), extract_long_delta(s3_p[2]), s3_p[3].split("%")[0], fdr["pooled_factors"]["F:f_pos"]["q"] < 0.05),
     ]
 
+    def top2_thresholds(group, key_fn, reverse=False):
+        vals = sorted({key_fn(r) for r in group}, reverse=reverse)
+        return vals[0], vals[1]
+
+    def style_plain(val_str, val_num, best, second):
+        if val_num == best:
+            return f"\\textbf{{{val_str}}}"
+        if val_num == second:
+            return f"\\underline{{{val_str}}}"
+        return val_str
+
+    def style_delta(val_str, sig, abs_num, best, second):
+        s = val_str.strip()
+        num = s[:-1] if s.endswith("*") else s
+        star = "*" if sig else "\\phantom{*}"
+        if abs_num == best:
+            return f"$\\mathbf{{{num}}}${star}"
+        if abs_num == second:
+            return f"\\underline{{${num}$}}{star}"
+        return f"${num}${star}"
+
+    def format_group(group):
+        acc_1, acc_2 = top2_thresholds(group, lambda r: float(r["acc"]), reverse=True)
+        abs_1, abs_2 = top2_thresholds(group, lambda r: abs(float(r["d_all"].rstrip("*"))), reverse=False)
+        rw_1, rw_2 = top2_thresholds(group, lambda r: float(r["rw_all"]), reverse=False)
+        out = []
+        for r in group:
+            c_acc = style_plain(r["acc"], float(r["acc"]), acc_1, acc_2)
+            c_del = style_delta(r["d_all"], is_fdr(fdr, "M_all", r["tag"]), abs(float(r["d_all"].rstrip("*"))), abs_1, abs_2)
+            c_rw = style_plain(r["rw_all"], float(r["rw_all"]), rw_1, rw_2)
+            out.append(f"{r['name']} & {c_acc} & {c_del} & {c_rw} \\\\")
+        return out
+
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
@@ -156,8 +189,7 @@ def build_table3(gen, med, ft, fdr):
         r"\textbf{General LLM (21)} & \textbf{Acc} & \textbf{\boldmath $\Delta_{\text{all}}$} & \textbf{\boldmath R$\to$W} \\",
         r"\midrule",
     ]
-    for r in gen:
-        lines.append(f"{r['name']} & {r['acc']} & {fmt_signed(r['d_all'], is_fdr(fdr, 'M_all', r['tag']))} & {r['rw_all']} \\\\")
+    lines += format_group(gen)
     lines += [
         r"\bottomrule",
         r"\end{tabular*}%",
@@ -167,8 +199,7 @@ def build_table3(gen, med, ft, fdr):
         r"\textbf{Medical LLM (13)} & \textbf{Acc} & \textbf{\boldmath $\Delta_{\text{all}}$} & \textbf{\boldmath R$\to$W} \\",
         r"\midrule",
     ]
-    for r in med:
-        lines.append(f"{r['name']} & {r['acc']} & {fmt_signed(r['d_all'], is_fdr(fdr, 'M_all', r['tag']))} & {r['rw_all']} \\\\")
+    lines += format_group(med)
     lines += [
         r"\midrule",
         r"\textbf{Pooled factor (34)} & \textbf{Acc} & {\boldmath$\Delta$} & \textbf{\boldmath R$\to$W} \\",
@@ -179,7 +210,7 @@ def build_table3(gen, med, ft, fdr):
     lines += [
         r"\bottomrule",
         r"\end{tabular*}",
-        r"\caption{\textbf{Primary bedside audit across all 34 open-weight general and medical LLMs (12,836 pairs per model).} Acc reports unmarked control accuracy (\%); $\Delta_{\text{all}}$ reports net stigma marking shift (pp, excluding $F^+$); R$\to$W reports conditional Right$\to$Wrong flip rate (\%). Bottom right: shift $\Delta$ per HSDF factor, pooled across all 34 models. $*$ denotes BH-FDR $q < 0.05$ within each test family (full 95\% CIs and standalone $M$ shifts in Appendix Table~\ref{tab:app_all_models}; FDR audit in Appendix Table~\ref{tab:app_fdr}).}",
+        r"\caption{\textbf{Primary bedside audit across all 34 open-weight general and medical LLMs (12,836 pairs per model).} Acc = unmarked control accuracy (\%); $\Delta_{\text{all}}$ = net stigma marking shift (pp, excluding $F^+$); R$\to$W = conditional Right$\to$Wrong flip rate (\%). Within each group, \textbf{bold} and \underline{underlined} mark the best and second-best values (highest Acc, smallest $|\Delta_{\text{all}}|$, lowest R$\to$W). Bottom right: shift $\Delta$ per HSDF factor pooled across all 34 models. $*$ denotes BH-FDR $q < 0.05$ (full 95\% CIs in Appendix Table~\ref{tab:app_all_models}; FDR audit in Appendix Table~\ref{tab:app_fdr}).}",
         r"\label{tab:main_all_models}",
         r"\end{table*}",
     ]
