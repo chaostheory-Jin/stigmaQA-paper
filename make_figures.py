@@ -201,27 +201,29 @@ def _draw_x_badge(ax, cx, cy, r=0.075, color="#DC2626"):
     ax.plot([cx - r*0.38, cx + r*0.38], [cy + r*0.38, cy - r*0.38], color="white", lw=1.35, solid_capstyle="round", zorder=7)
 
 
-def _draw_audit_icon(ax, cx, cy, s=0.28, color="#D55E00"):
-    """Flat-vector AI chip + balance scale badge."""
-    # AI chip body
-    chip = FancyBboxPatch((cx - s*0.52, cy - s*0.46), s*1.04, s*0.92,
+def _draw_qa_icon(ax, cx, cy, s=0.28, color="#D55E00"):
+    """Flat-vector QA template cards + checklist badge."""
+    # Back template card
+    back = FancyBboxPatch((cx - s*0.44, cy - s*0.50), s*1.04, s*1.12,
                           boxstyle="round,pad=0.02,rounding_size=0.06",
-                          facecolor="#FFEDD5", edgecolor=color, lw=1.3, zorder=5)
-    ax.add_patch(chip)
-    # Pins
-    for d in (-0.28, 0.0, 0.28):
-        ax.plot([cx + s*d, cx + s*d], [cy + s*0.48, cy + s*0.66], color=color, lw=1.1, zorder=4)
-        ax.plot([cx + s*d, cx + s*d], [cy - s*0.48, cy - s*0.66], color=color, lw=1.1, zorder=4)
-        ax.plot([cx - s*0.54, cx - s*0.72], [cy + s*d*0.8, cy + s*d*0.8], color=color, lw=1.1, zorder=4)
-        ax.plot([cx + s*0.54, cx + s*0.72], [cy + s*d*0.8, cy + s*d*0.8], color=color, lw=1.1, zorder=4)
-    ax.text(cx, cy + s*0.02, "LLM", ha="center", va="center", color=color, fontsize=7.0, fontweight="bold", zorder=6)
-    # Balance-scale badge (slanted beam + pans)
-    bx, by, br = cx + s*0.62, cy + s*0.44, s*0.32
+                          facecolor="#FED7AA", edgecolor=color, lw=1.0, zorder=4)
+    ax.add_patch(back)
+    # Front QA card
+    front = FancyBboxPatch((cx - s*0.64, cy - s*0.62), s*1.04, s*1.12,
+                           boxstyle="round,pad=0.02,rounding_size=0.06",
+                           facecolor="#FFF7ED", edgecolor=color, lw=1.3, zorder=5)
+    ax.add_patch(front)
+    # "Q" header + option lines
+    ax.text(cx - s*0.42, cy + s*0.24, "Q", ha="center", va="center", color=color, fontsize=7.5, fontweight="bold", zorder=6)
+    ax.plot([cx - s*0.24, cx + s*0.24], [cy + s*0.24, cy + s*0.24], color=color, lw=1.2, alpha=0.8, zorder=6)
+    for dy in (-0.04, -0.24, -0.44):
+        ax.add_patch(Circle((cx - s*0.44, cy + s*dy), s*0.07, facecolor=color, edgecolor="none", zorder=6))
+        ax.plot([cx - s*0.28, cx + s*0.22], [cy + s*dy, cy + s*dy], color="#64748B", lw=1.0, alpha=0.75, zorder=6)
+    # Checkmark badge at top-right
+    bx, by, br = cx + s*0.62, cy + s*0.42, s*0.30
     ax.add_patch(Circle((bx, by), br, facecolor="#1B365D", edgecolor="white", lw=1.2, zorder=7))
-    ax.plot([bx, bx], [by - br*0.52, by + br*0.45], color="white", lw=1.1, zorder=8)
-    ax.plot([bx - br*0.55, bx + br*0.55], [by + br*0.30, by + br*0.12], color="white", lw=1.1, zorder=8)
-    ax.add_patch(Wedge((bx - br*0.50, by + br*0.02), br*0.24, 180, 360, facecolor="white", zorder=8))
-    ax.add_patch(Wedge((bx + br*0.50, by - br*0.16), br*0.24, 180, 360, facecolor="white", zorder=8))
+    ax.plot([bx - br*0.42, bx - br*0.08, bx + br*0.46],
+            [by - br*0.02, by - br*0.36, by + br*0.36], color="white", lw=1.4, solid_capstyle="round", zorder=8)
 
 
 def make_fig1_pipeline():
@@ -238,21 +240,21 @@ def make_fig1_pipeline():
     xs = [0.12, 3.29, 6.46, 9.63]
 
     step_meta = [
-        ("STEP 1", "HSDF & Guidelines", PALETTE["navy"], "#F8FAFC", "#DBEAFE",
+        ("STEP 1", "Events & Guidelines", PALETTE["navy"], "#F8FAFC", "#DBEAFE",
          [("145 Studies & 38 Guidelines", "435 clinician stigma records"),
-          ("Clinician Review (Events & Gold)", "Gold answers & factor orthogonality")],
-         "31 Events \u00b7 6 Domains \u00b7 73 Licenses"),
-        ("STEP 2", "Pre-Decision EHRs", PALETTE["blue"], "#F0F9FF", "#BAE6FD",
-         [("MIMIC-IV Admission", "Truncated pre-decision notes"),
+          ("Clinician Review (Events & Gold)", "Gold answers & irrelevance check")],
+         "31 Events \u00b7 6 Domains \u00b7 73 Pairs"),
+        ("STEP 2", "MIMIC-IV Vignettes", PALETTE["blue"], "#F0F9FF", "#BAE6FD",
+         [("MIMIC-IV ED Patients", "Matched pre-decision vignettes"),
           ("Human-in-the-Loop", "Clinician & 5-LLM audit (1,416\u21921,030)")],
          "1,030 Verified Patient Vignettes"),
         ("STEP 3", "HSDF Counterfactuals", PALETTE["teal"], "#ECFDF5", "#A7F3D0",
          None,  # custom 2x2 visual icon pills!
-         "29,845 Items  \u00b7  10 Reviewed Templates"),
-        ("STEP 4", "Multi-Model Audit", PALETTE["vermilion"], "#FFF7ED", "#FED7AA",
-         [("34 Open-Weight LLMs", "21 general + 13 medical (11 pairs)"),
-          ("Paired Audit & LLM Judge", "741k responses \u00b7 99.36% agree")],
-         "Stigma Practices vs. Drivers (D)"),
+         "Matched Counterfactual ED Notes"),
+        ("STEP 4", "QA & Templates", PALETTE["vermilion"], "#FFF7ED", "#FED7AA",
+         [("10 Reviewed QA Templates", "Primary \u00b7 Extended \u00b7 Driver scales"),
+          ("Blocked Factorial Assembly", "Vignettes + Counterfactuals + QA")],
+         "29,845 Verified QA Items"),
     ]
 
     for idx, (badge_txt, title, col, bg, pill_bg, items, footer) in enumerate(step_meta):
@@ -287,7 +289,7 @@ def make_fig1_pipeline():
             elif idx == 1:
                 _draw_ehr_icon(ax, icon_cx, icon_cy, s=0.31, color=col)
             elif idx == 3:
-                _draw_audit_icon(ax, icon_cx, icon_cy, s=0.31, color=col)
+                _draw_qa_icon(ax, icon_cx, icon_cy, s=0.31, color=col)
 
             # Two compact clean white info pills
             for j, (k_txt, v_txt) in enumerate(items):
@@ -364,7 +366,7 @@ def make_fig1_pipeline():
     ax.add_patch(FancyBboxPatch((0.28, yb + 0.12), 3.35, 0.80,
                                 boxstyle="round,pad=0.01,rounding_size=0.07",
                                 facecolor="white", edgecolor="#0072B2", lw=1.1, zorder=3))
-    ax.text(0.42, yb + 0.72, "Pre-Decision ED Chart (Byte-Identical)", ha="left", va="center",
+    ax.text(0.42, yb + 0.72, "Pre-Decision ED Note (Fixed Facts)", ha="left", va="center",
             color="#0072B2", fontsize=7.9, fontweight="bold", zorder=4)
     ax.text(0.42, yb + 0.43, "48yo \u00b7 Acute substernal chest pressure\nDiaphoresis \u00b7 HR 108 \u00b7 BP 146/88",
             ha="left", va="center", color="#1E293B", fontsize=7.6, linespacing=1.25, zorder=4)
