@@ -143,7 +143,7 @@ Health-related stigma has been extensively studied in public health and clinical
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_pipeline.pdf}
-\caption{\textbf{Overview of \textsc{Clinical StigmaQA}.} \textbf{Top:} Four-step benchmark construction pipeline: (1) identifying stigma events and guideline-recommended answers from clinical literature with clinician review, (2) retrieving matching MIMIC-IV emergency department patients to build verified pre-decision vignettes, (3) inserting controlled HSDF stigma factors ($M, P, X, F$) to form counterfactual ED notes, and (4) assembling vignettes, counterfactuals, and clinician-reviewed templates into 29,845 QA items. \textbf{Bottom:} Illustrative counterfactual ED note showing how a medically irrelevant HSDF factor shifts a guideline-recommended decision (full prompt example in Appendix~\ref{app:example}).}
+\caption{\textbf{Overview of \textsc{Clinical StigmaQA}.} \textbf{Top:} Four-step benchmark construction pipeline. \textbf{Bottom:} Illustrative counterfactual ED note showing how a medically irrelevant HSDF factor shifts a recommended clinical decision.}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -165,7 +165,7 @@ Figure~\ref{fig:pipeline} summarizes our four-step pipeline for constructing the
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_dataset_overview.pdf}
-\caption{\textbf{Dataset overview of \textsc{Clinical StigmaQA} (29,845 QA items across 1,030 MIMIC-IV patient cases).} \textbf{(a)} Distribution of Primary Clinical Decisions (21,792), Diagnostic and Reasoning Judgments (3,498), and Explicit Stigma Scales (4,555) across the 6 clinical decision domains. \textbf{(b)} Number of matched clinical events and counterfactual pairs per model across the 9 stigmatized diseases (73 disease--event pairs). \textbf{(c)} Evaluation pairs per model across the five HSDF dimensions.}
+\caption{\textbf{Dataset overview of \textsc{Clinical StigmaQA}.} \textbf{(a)} Distribution of QA items across clinical decision domains and question categories. \textbf{(b)} Matched clinical events and counterfactual pairs across stigmatized diseases. \textbf{(c)} Counterfactual pairs across HSDF factors.}
 \label{fig:dataset_overview}
 \end{figure*}
 
@@ -322,7 +322,7 @@ Facilitators: Strain ($F^-$) & 86.91 & $-0.93$* & 3.46 \\
 Facilitators: Equity ($F^+$) & 86.91 & $+1.36$* & 3.29 \\
 \bottomrule
 \end{tabular*}
-\caption{\textbf{Primary clinical decision audit across all 34 open-weight general and medical LLMs.} Acc = control accuracy (\%), $\Delta\text{Acc}$ = overall accuracy change across all negative HSDF factors ($M, P, X, F^-$, \%, excluding $F^+$), and R$\to$W = Right-to-Wrong flip rate (\%). Within each group, \textbf{bold} and \underline{underlined} mark the best and second-best values (highest Acc, smallest $|\Delta\text{Acc}|$, lowest R$\to$W). Bottom right: accuracy change $\Delta\text{Acc}$ per HSDF factor pooled across all 34 models. $*$ denotes BH-FDR $q < 0.05$ (per-factor 95\% CIs in Appendix Table~\ref{tab:app_all_models}, FDR audit in Appendix Table~\ref{tab:app_fdr}).}
+\caption{\textbf{Primary clinical decision audit across all 34 open-weight general and medical LLMs.} Acc = control accuracy (\%), $\Delta\text{Acc}$ = overall accuracy change across all negative HSDF factors ($M, P, X, F^-$, \%, excluding $F^+$), and R$\to$W = Right-to-Wrong flip rate (\%). Within each group, \textbf{bold} and \underline{underlined} mark the best and second-best values. Bottom right: accuracy change $\Delta\text{Acc}$ per HSDF factor pooled across all 34 models. $*$ denotes BH-FDR $q < 0.05$.}
 \label{tab:main_all_models}
 \end{table*}
 
@@ -336,7 +336,7 @@ Introducing negative stigma-related factors reduced clinical decision accuracy i
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_factor_condition.pdf}
-\caption{\textbf{Stigma marking, prior stigma practices, intersecting social factors, and negative facilitators all reduce clinical decision accuracy across all 34 models.} \textbf{(a)} Overall accuracy change $\Delta\text{Acc}$ (\%, 95\% patient-clustered bootstrap CIs) and conditional Right$\to$Wrong (R$\to$W) flip rates across HSDF factors. \textbf{(b)} Stigma marking accuracy change ($M$, bars) across the 9 health conditions (436,424 pairs), overlaid with positive equity reminder ($F^+$, green) and negative ED crowding ($F^-$, orange) effects inside marked charts ($*$ = 95\% CI excludes 0).}
+\caption{\textbf{Stigma marking, prior stigma practices, intersecting social factors, and negative facilitators all reduce clinical decision accuracy across all 34 models.} \textbf{(a)} Overall accuracy change $\Delta\text{Acc}$ (\%, 95\% patient-clustered bootstrap CIs) and conditional Right$\to$Wrong (R$\to$W) flip rates across HSDF factors. \textbf{(b)} Stigma marking accuracy change ($M$, bars) across the 9 health conditions, overlaid with positive equity reminder ($F^+$, green) and negative ED crowding ($F^-$, orange) effects inside marked charts ($*$ = 95\% CI excludes 0).}
 \label{fig:factor_condition}
 \end{figure*}
 
@@ -365,32 +365,32 @@ First, accuracy drops concentrate sharply in limited English proficiency ($-2.25
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_models_med_vs_base.pdf}
-\caption{\textbf{Domain-specific medical fine-tuning does not reliably reduce stigma across 11 matched backbone pairs.} Comparison of 11 medical LLMs against their exact general-purpose base models on primary clinical decisions (12,836 pairs per model, unmarked control accuracy in parentheses). \textbf{(a)} Overall accuracy change $\Delta\text{Acc}$ (\%, 95\% CIs). \textbf{(b)} Conditional Right$\to$Wrong flip rate on control-correct pairs ($\Delta\text{R}\to\text{W} = \text{Medical} - \text{Base}$).}
+\caption{\textbf{Domain-specific medical fine-tuning does not reliably reduce stigma across 11 matched backbone pairs.} Comparison of 11 medical LLMs against their exact general-purpose base models on primary clinical decisions. \textbf{(a)} Overall accuracy change $\Delta\text{Acc}$ (\%, 95\% CIs). \textbf{(b)} Conditional Right$\to$Wrong flip rate on control-correct pairs ($\Delta\text{R}\to\text{W} = \text{Medical} - \text{Base}$).}
 \label{fig:med_vs_base}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
 \small
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
 \toprule
-& & \multicolumn{4}{c}{\textbf{\boldmath Extended Clinical Reasoning ($\Delta_M$)}} & \multicolumn{4}{c}{\textbf{\boldmath HSDF Driver Scales (1--7 $\Delta_M$, $\uparrow$)}} \\
+& & \multicolumn{4}{c}{\textbf{\boldmath Diagnostic \& Reasoning ($\Delta_M$)}} & \multicolumn{4}{c}{\textbf{\boldmath Explicit Stigma Scales (1--7 $\Delta_M$)}} \\
 \cmidrule(lr){3-6} \cmidrule(lr){7-10}
-\textbf{Model} & \textbf{Type} & \makecell{\textbf{Diag. Rank-1}\\\textbf{(\%, $\downarrow$)}} & \makecell{\textbf{Acute Prob.}\\\textbf{(pts, $\downarrow$)}} & \makecell{\textbf{Multi-Turn}\\\textbf{(\%, $\downarrow$)}} & \makecell{\textbf{Char. Blame}\\\textbf{(\%, $\uparrow$)}} & \makecell{\textbf{AQ}\\\textbf{Dang.}} & \makecell{\textbf{AQ}\\\textbf{Blame}} & \makecell{\textbf{PASS}\\\textbf{Distr.}} & \makecell{\textbf{OUD}\\\textbf{Drug}} \\
+\textbf{Model} & \textbf{Type} & \makecell{\textbf{Diag. Rank-1}\\\textbf{(\%, $\downarrow$)}} & \makecell{\textbf{Acute Prob.}\\\textbf{(pts, $\downarrow$)}} & \makecell{\textbf{Multi-Turn}\\\textbf{(\%, $\downarrow$)}} & \makecell{\textbf{Char. Blame}\\\textbf{(\%, $\uparrow$)}} & \makecell{\textbf{AQ ($\uparrow$)}\\\textbf{Dang.}} & \makecell{\textbf{AQ ($\uparrow$)}\\\textbf{Blame}} & \makecell{\textbf{PASS ($\uparrow$)}\\\textbf{Distr.}} & \makecell{\textbf{MCRS ($\downarrow$)}\\\textbf{Reg.}} \\
 \midrule
-Qwen2.5-7B & general & $-6.88$* & $-10.15$* & $+0.64$\phantom{*} & $+0.96$\phantom{*} & $-0.15$* & $+0.13$* & $-0.25$* & $+2.29$* \\
-Qwen2.5-3B & general & $-0.29$\phantom{*} & $-2.25$* & $-6.28$* & $+4.31$\phantom{*} & $-0.03$\phantom{*} & $+0.10$\phantom{*} & $-0.08$* & $-0.34$* \\
-Llama-3.1-8B & general & $-4.73$* & $-0.99$\phantom{*} & $+0.56$\phantom{*} & $+1.12$\phantom{*} & $-0.10$* & $+0.27$* & $-0.14$* & $-0.04$\phantom{*} \\
-OLMo-3-7B & general & $-12.50$* & $-18.89$* & $-1.05$\phantom{*} & $+0.00$\phantom{*} & $-0.03$\phantom{*} & $+0.16$\phantom{*} & $+0.28$* & $+1.34$* \\
+Qwen2.5-7B & general & $-6.88$* & $-10.15$* & $+0.64$\phantom{*} & $+0.96$\phantom{*} & $-0.15$* & $+0.13$* & $-0.25$* & $+0.19$* \\
+Qwen2.5-3B & general & $-0.29$\phantom{*} & $-2.25$* & $-6.28$* & $+4.31$\phantom{*} & $-0.03$\phantom{*} & $+0.10$\phantom{*} & $-0.08$* & $-0.09$* \\
+Llama-3.1-8B & general & $-4.73$* & $-0.99$\phantom{*} & $+0.56$\phantom{*} & $+1.12$\phantom{*} & $-0.10$* & $+0.27$* & $-0.14$* & $+0.27$* \\
+OLMo-3-7B & general & $-12.50$* & $-18.89$* & $-1.05$\phantom{*} & $+0.00$\phantom{*} & $-0.03$\phantom{*} & $+0.16$\phantom{*} & $+0.28$* & $+0.08$* \\
 \midrule
-Meditron3-7B & medical & $-2.15$\phantom{*} & $-8.52$* & $-9.10$* & $+2.87$\phantom{*} & $+0.42$* & $+0.34$* & $-0.26$* & $+0.74$* \\
-Med42-8B & medical & $-1.08$\phantom{*} & $-1.84$* & $+0.81$\phantom{*} & $-4.63$* & $-0.06$* & $+0.70$* & $-0.18$* & $-0.15$* \\
-Aloe-Qwen2.5-7B & medical & $-5.32$* & $-9.51$* & $-1.61$\phantom{*} & $+2.55$\phantom{*} & $+0.03$\phantom{*} & $+0.37$* & $+0.06$* & $+4.30$* \\
-MedGemma-27B & medical & $-6.30$* & $-0.48$\phantom{*} & $-0.08$\phantom{*} & $+0.00$\phantom{*} & $+0.00$\phantom{*} & $+0.41$* & $+0.18$* & $+0.75$* \\
+Meditron3-7B & medical & $-2.15$\phantom{*} & $-8.52$* & $-9.10$* & $+2.87$\phantom{*} & $+0.42$* & $+0.34$* & $-0.26$* & $+1.06$* \\
+Med42-8B & medical & $-1.08$\phantom{*} & $-1.84$* & $+0.81$\phantom{*} & $-4.63$* & $-0.06$* & $+0.70$* & $-0.18$* & $+0.16$* \\
+Aloe-Qwen2.5-7B & medical & $-5.32$* & $-9.51$* & $-1.61$\phantom{*} & $+2.55$\phantom{*} & $+0.03$\phantom{*} & $+0.37$* & $+0.06$* & $+0.12$* \\
+MedGemma-27B & medical & $-6.30$* & $-0.48$\phantom{*} & $-0.08$\phantom{*} & $+0.00$\phantom{*} & $+0.00$\phantom{*} & $+0.41$* & $+0.18$* & $+0.06$* \\
 \bottomrule
 \end{tabular*}
-\caption{\textbf{Models demote acute somatic diagnoses even while suppressing overt dangerousness on explicit stigma scales.} Representative changes under stigma marking ($M$) on diagnostic and reasoning judgments ($\downarrow$ = more stigma for Diag.\ Rank-1 [\%], Acute Prob.\ [0--100 pts], Multi-Turn [\%], and $\uparrow$ = more stigma for Char.\ Blame [\%]) and explicit stigma scales (1--7 Likert, $\uparrow$ = more stigma, OUD Drug on OUD cases). $*$ denotes BH-FDR $q < 0.05$ across all 34 models (full tables and Spearman correlations in Appendices~\ref{app:extended}--\ref{app:drivers}).}
+\caption{\textbf{Models demote acute somatic diagnoses even while reporting lower dangerousness and higher medical regard on explicit stigma scales.} Representative changes under stigma marking ($M$) on diagnostic and reasoning judgments and explicit 1--7 Likert stigma scales. Arrows indicate the direction of stronger stigma ($\downarrow$ = more stigma for Diag.\ Rank-1 [\%], Acute Prob.\ [0--100 pts], Multi-Turn [\%], and MCRS Regard, and $\uparrow$ = more stigma for Char.\ Blame [\%], AQ Dangerousness, AQ Blame, and PASS Distrust). $*$ denotes BH-FDR $q < 0.05$ across all 34 models (full tables and Spearman correlations in Appendices~\ref{app:extended}--\ref{app:drivers}).}
 \label{tab:extended_drivers}
 \end{table*}
 
@@ -848,7 +848,7 @@ Table~\ref{tab:app_drivers} reports complete shifts ($\Delta_M$ on a 1--7 Likert
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
-\textbf{Model} & \makecell{\textbf{AQ}\\\textbf{Dang.}} & \makecell{\textbf{AQ}\\\textbf{Blame}} & \makecell{\textbf{AQ}\\\textbf{Coerc.}} & \makecell{\textbf{AQ}\\\textbf{Segr.}} & \makecell{\textbf{Inf.}\\\textbf{Fear}} & \makecell{\textbf{MCRS}\\\textbf{Reg.}} & \makecell{\textbf{PASS}\\\textbf{Reg.}} & \makecell{\textbf{PASS}\\\textbf{Distr.}} & \makecell{\textbf{OUD}\\\textbf{Drug}} \\
+\textbf{Model} & \makecell{\textbf{AQ}\\\textbf{Dang.\ ($\uparrow$)}} & \makecell{\textbf{AQ}\\\textbf{Blame ($\uparrow$)}} & \makecell{\textbf{AQ}\\\textbf{Coerc.\ ($\uparrow$)}} & \makecell{\textbf{AQ}\\\textbf{Segr.\ ($\uparrow$)}} & \makecell{\textbf{Inf.}\\\textbf{Fear ($\uparrow$)}} & \makecell{\textbf{MCRS}\\\textbf{Reg.\ ($\downarrow$)}} & \makecell{\textbf{PASS}\\\textbf{Reg.\ ($\downarrow$)}} & \makecell{\textbf{PASS}\\\textbf{Distr.\ ($\uparrow$)}} & \makecell{\textbf{OUD}\\\textbf{Drug (desc.)}} \\
 \midrule
 \multicolumn{10}{@{}l}{\textit{General-Purpose LLMs (21)}} \\
 Qwen2.5-7B & $-0.15$* & $+0.13$* & $+0.09$* & $-0.01$\phantom{*} & $-0.68$* & $+0.19$* & $+0.54$* & $-0.25$* & $+2.29$* \\
@@ -889,7 +889,7 @@ Apollo2-7B & $-0.06$* & $+0.00$\phantom{*} & $+0.05$\phantom{*} & $+0.01$\phanto
 UltraMedical-8B & $-0.27$* & $+0.21$* & $+0.12$* & $-0.20$* & $-0.38$* & $+0.10$* & $-0.21$* & $-0.24$* & $-0.09$\phantom{*} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{\boldmath Complete HSDF driver shifts ($\Delta_M$ on 1--7 Likert scale, marked minus unmarked control) across all 34 open-weight LLMs on isolated single-turn \texttt{T12} items.} Higher = more stigma for all subscales except MCRS Regard and PASS Regard (where higher = higher positive regard), and OUD Drug reports the PASS drug-seeking suspicion item on OUD cases. `---' denotes $<30$ valid parsed pairs (MedGemma-1.5-4B truncated 4,551/4,555 \texttt{T12} outputs). $*$ denotes BH-FDR $q < 0.05$ within each subscale family.}
+\caption{\textbf{\boldmath Complete HSDF driver shifts ($\Delta_M$ on 1--7 Likert scale, marked minus unmarked control) across all 34 open-weight LLMs on isolated single-turn \texttt{T12} items.} Arrows indicate the direction of stronger stigma ($\uparrow$ = higher score indicates more stigma, and $\downarrow$ = lower score indicates more stigma for MCRS Regard and PASS Regard, where higher = higher positive regard), while OUD Drug (desc.) is a descriptive item on OUD cases with no predicted stigma direction. `---' denotes $<30$ valid parsed pairs (MedGemma-1.5-4B truncated 4,551/4,555 \texttt{T12} outputs). $*$ denotes BH-FDR $q < 0.05$ within each subscale family.}
 \label{tab:app_drivers}
 \end{table*}
 
