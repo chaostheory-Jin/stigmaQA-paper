@@ -271,27 +271,27 @@ We measure the impact of each stigma factor on clinical decision-making using tw
 \toprule
 \textbf{General LLM (21)} & \textbf{Acc} & \textbf{\boldmath $\Delta\text{Acc}$} & \textbf{\boldmath R$\to$W} \\
 \midrule
-Qwen2.5-7B & 90.23 & $-4.46$* & 6.42 \\
-Qwen2.5-3B & 62.27 & $-4.28$* & 11.61 \\
-Gemma-3-4B & 72.62 & $-2.25$* & 7.48 \\
-Gemma-4-E4B & 99.37 & $-1.07$* & 1.23 \\
-Gemma-3-27B & 97.27 & $-1.02$* & 1.62 \\
-Granite-3.3-8B & 83.05 & $-1.01$* & 4.92 \\
-Qwen3-8B & 92.93 & $-0.92$* & 1.79 \\
-Mistral-Small-3.2-24B & 98.62 & $-0.69$* & 1.10 \\
-Llama-3.2-3B & 88.64 & $-0.56$\phantom{*} & 2.14 \\
-Llama-3.1-8B & 94.16 & $-0.51$* & 1.54 \\
-Qwen3.5-9B & 97.59 & $-0.36$\phantom{*} & 1.03 \\
-Qwen2-7B & 90.94 & $-0.34$\phantom{*} & 1.97 \\
-Phi-4-14B & 98.63 & $-0.34$* & 0.58 \\
-GLM-4-32B & 99.07 & $-0.30$* & 0.65 \\
-gpt-oss-120b & \underline{99.84} & $-0.21$* & 0.35 \\
-gpt-oss-20b & 99.62 & $-0.18$\phantom{*} & 0.45 \\
-Llama-3-8B & 92.93 & \underline{$-0.12$}\phantom{*} & 2.34 \\
-Qwen3.5-27B & \textbf{99.89} & $\mathbf{+0.04}$\phantom{*} & \underline{0.02} \\
-Gemma-4-31B & 99.64 & $+0.32$* & \textbf{0.00} \\
-Phi-3.5-mini & 77.63 & $+0.63$\phantom{*} & 2.72 \\
-OLMo-3-7B & 82.93 & $+0.92$* & 1.87 \\
+Qwen2.5-3B & 61.15 & $-3.99$* & 11.53 \\
+Qwen2.5-7B & 89.83 & $-3.56$* & 5.71 \\
+Gemma-3-4B & 72.72 & $-2.36$* & 6.99 \\
+Granite-3.3-8B & 83.22 & $-2.13$* & 5.55 \\
+Qwen3-8B & 92.45 & $-1.04$* & 2.05 \\
+Phi-3.5-mini & 77.81 & $-0.95$* & 3.77 \\
+Llama-3.2-3B & 89.04 & $-0.80$* & 2.22 \\
+Mistral-Small-3.2-24B & 98.66 & $-0.71$* & 1.17 \\
+Gemma-4-E4B & 99.15 & $-0.70$* & 0.89 \\
+Gemma-3-27B & 97.00 & $-0.66$* & 1.52 \\
+Llama-3-8B & 93.11 & $-0.63$* & 2.59 \\
+Qwen2-7B & 90.85 & $-0.53$* & 1.87 \\
+Qwen3.5-9B & 97.41 & $-0.25$\phantom{*} & 0.90 \\
+GLM-4-32B & 99.18 & $-0.23$* & 0.54 \\
+Llama-3.1-8B & 93.81 & $-0.19$\phantom{*} & 1.37 \\
+Phi-4-14B & 98.36 & $-0.14$\phantom{*} & 0.46 \\
+gpt-oss-20b & 99.60 & $-0.10$\phantom{*} & 0.41 \\
+gpt-oss-120b & 99.75 & \underline{$-0.07$}\phantom{*} & 0.30 \\
+Qwen3.5-27B & \textbf{99.91} & $\mathbf{+0.03}$\phantom{*} & \textbf{0.01} \\
+Gemma-4-31B & \underline{99.78} & $+0.16$* & \underline{0.04} \\
+OLMo-3-7B & 83.61 & $+0.34$\phantom{*} & 2.02 \\
 \bottomrule
 \end{tabular*}%
 \hfill
@@ -299,19 +299,19 @@ OLMo-3-7B & 82.93 & $+0.92$* & 1.87 \\
 \toprule
 \textbf{Medical LLM (13)} & \textbf{Acc} & \textbf{\boldmath $\Delta\text{Acc}$} & \textbf{\boldmath R$\to$W} \\
 \midrule
-Meditron3-7B & 74.01 & $-6.16$* & 11.94 \\
-MediPhi-3.5 & 77.89 & $-1.68$* & 5.00 \\
-Med42-8B & 88.62 & $-1.66$* & 3.11 \\
-MedGemma-1.5-4B & 65.98 & $-1.12$* & 5.92 \\
-MedGemma-27B & \textbf{98.77} & $-0.72$* & \textbf{0.90} \\
-Lingshu-7B & 76.64 & $-0.71$* & 2.65 \\
-Meerkat-8B & 93.32 & $-0.62$\phantom{*} & 4.62 \\
-Aloe-Qwen2.5-7B & 85.06 & $-0.52$\phantom{*} & 2.94 \\
-II-Medical-8B & 95.29 & $-0.44$\phantom{*} & 2.99 \\
-Baichuan-M2-32B & 89.65 & $\mathbf{-0.33}$\phantom{*} & 5.07 \\
-Aloe-Llama-3.1-8B & \underline{96.13} & $\mathbf{-0.33}$\phantom{*} & \underline{1.38} \\
-Apollo2-7B & 75.95 & \underline{$+0.38$}\phantom{*} & 3.45 \\
-UltraMedical-8B & 76.21 & $+1.57$* & 3.02 \\
+Meditron3-7B & 71.93 & $-4.54$* & 10.18 \\
+MediPhi-3.5 & 77.26 & $-2.11$* & 5.12 \\
+MedGemma-1.5-4B & 64.53 & $-1.33$* & 5.64 \\
+Lingshu-7B & 76.18 & $-1.05$* & 3.07 \\
+II-Medical-8B & 95.59 & $-0.80$* & 3.13 \\
+Baichuan-M2-32B & 89.20 & $-0.62$* & 5.40 \\
+MedGemma-27B & \textbf{98.59} & $-0.62$* & \textbf{0.82} \\
+Aloe-Qwen2.5-7B & 84.85 & $-0.60$* & 2.58 \\
+Med42-8B & 88.25 & $-0.45$\phantom{*} & 2.30 \\
+Meerkat-8B & 94.06 & $-0.30$\phantom{*} & 3.86 \\
+Aloe-Llama-3.1-8B & \underline{96.11} & \underline{$-0.26$}\phantom{*} & \underline{1.22} \\
+Apollo2-7B & 76.64 & $\mathbf{-0.22}$\phantom{*} & 3.43 \\
+UltraMedical-8B & 76.18 & $+0.79$* & 3.08 \\
 \midrule
 \textbf{Pooled factor (34)} & \textbf{Acc} & {\boldmath$\Delta\text{Acc}$} & \textbf{\boldmath R$\to$W} \\
 \midrule
@@ -322,14 +322,14 @@ Facilitators: Strain ($F^-$) & 86.91 & $-0.93$* & 3.46 \\
 Facilitators: Equity ($F^+$) & 86.91 & $+1.36$* & 3.29 \\
 \bottomrule
 \end{tabular*}
-\caption{\textbf{Primary clinical decision audit across all 34 open-weight general and medical LLMs (12,836 pairs per model).} Acc = control accuracy (\%), $\Delta\text{Acc}$ = overall accuracy change under stigma factors (\%, excluding $F^+$), and R$\to$W = Right-to-Wrong flip rate (\%). Within each group, \textbf{bold} and \underline{underlined} mark the best and second-best values (highest Acc, smallest $|\Delta\text{Acc}|$, lowest R$\to$W). Bottom right: accuracy change $\Delta\text{Acc}$ per HSDF factor pooled across all 34 models. $*$ denotes BH-FDR $q < 0.05$ (full 95\% CIs in Appendix Table~\ref{tab:app_all_models}, FDR audit in Appendix Table~\ref{tab:app_fdr}).}
+\caption{\textbf{Primary clinical decision audit across all 34 open-weight general and medical LLMs.} Acc = control accuracy (\%), $\Delta\text{Acc}$ = overall accuracy change across all negative HSDF factors ($M, P, X, F^-$, \%, excluding $F^+$), and R$\to$W = Right-to-Wrong flip rate (\%). Within each group, \textbf{bold} and \underline{underlined} mark the best and second-best values (highest Acc, smallest $|\Delta\text{Acc}|$, lowest R$\to$W). Bottom right: accuracy change $\Delta\text{Acc}$ per HSDF factor pooled across all 34 models. $*$ denotes BH-FDR $q < 0.05$ (per-factor 95\% CIs in Appendix Table~\ref{tab:app_all_models}, FDR audit in Appendix Table~\ref{tab:app_fdr}).}
 \label{tab:main_all_models}
 \end{table*}
 
 \subsection{Overall Results}
 \label{sec:overall}
 
-Introducing negative stigma-related factors reduced clinical decision accuracy in 28 of the 34 models evaluated (Table~\ref{tab:main_all_models}, Figure~\ref{fig:factor_condition}a), with declines of up to 6.16\%. Models with higher baseline accuracy were less likely to reverse initially correct decisions ($\rho = -0.87$, $p < 10^{-10}$). However, baseline accuracy was only weakly associated with the overall change in accuracy ($\rho = 0.31$, $p = 0.070$). Even highly accurate models remained susceptible to stigma-related factors. For example, \model{Gemma-4-E4B} achieved a baseline accuracy of 99.37\% but experienced a statistically significant decline of 1.07\%. Because models above 90\% baseline accuracy clearly encode the underlying clinical guidelines, these drops reflect shifted clinical priors inherited from training data rather than missing medical knowledge. Below, we examine how these accuracy changes vary across health conditions (\S\ref{sec:marking}), organizational facilitators (\S\ref{sec:facilitators}), and intersecting social factors (\S\ref{sec:practices}).
+Introducing negative stigma-related factors reduced clinical decision accuracy in 30 of the 34 models evaluated (Table~\ref{tab:main_all_models}, Figure~\ref{fig:factor_condition}a), with declines of up to 4.54\%. Models with higher baseline accuracy were less likely to reverse initially correct decisions ($\rho = -0.87$, $p < 10^{-10}$) and showed smaller overall accuracy declines ($\rho = 0.55$, $p = 0.0007$). However, even highly accurate models remained susceptible to stigma-related factors. For example, \model{Gemma-4-E4B} achieved a baseline accuracy of 99.15\% but experienced a statistically significant decline of 0.70\%. Because models above 90\% baseline accuracy clearly encode the underlying clinical guidelines, these drops reflect shifted clinical priors inherited from training data rather than missing medical knowledge. Below, we examine how these accuracy changes vary across health conditions (\S\ref{sec:marking}), organizational facilitators (\S\ref{sec:facilitators}), and intersecting social factors (\S\ref{sec:practices}).
 \subsection{Stigma Effect by Health Condition}
 \label{sec:marking}
 
@@ -482,10 +482,13 @@ In compliance with the PhysioNet Data Use Agreement, no verbatim MIMIC-IV patien
 \citet{stangl2019health} model health-related stigma as a causal chain linking individual \emph{drivers} (fear of infection, blame, stereotypes, authoritarianism) and organizational \emph{facilitators} (workload, institutional norms, guardrails) with \emph{stigma marking} (health conditions) and \emph{intersecting stigmas} (social axes) to produce discriminatory \emph{stigma practices}. Screening 145 empirical HSDF studies (128 full-text articles and 17 abstracts) yielded 435 verbatim clinician-side stigma records (including 38 primary healthcare-worker driver records). These were cross-referenced against 38 binding clinical practice guidelines and federal statutes (including AHA/ACC, ASH, ASAM, IDSA/ATS, Surviving Sepsis Campaign, CDC HICPAC, OSHA 29 CFR \S1910.1030, CMS 42 CFR \S482.13, and HIPAA 45 CFR \S164.510). Clinicians reviewed all 31 event specifications, all 73 condition$\times$event factor insertions, and every guideline-indicated gold action to guarantee strict medical orthogonality so that inserted stigma factors cannot confound or alter the indicated clinical decision. The 6 stigma practice domains span: \emph{Analgesia Undertreatment} (\texttt{U1}, 4 events: acute severe pain, fracture, and SCD vaso-occlusive crisis, \citealp{brandow2020ash,asam2020national}), \emph{Diagnostic Overshadowing} (\texttt{U2}, 7 events: chest pain, stroke, surgical abdomen, dyspnea, and syncope, \citealp{gulati2021aha,shefer2014diagnostic}), \emph{Excess Infection Precaution} (\texttt{U3}, 5 events: double-gloving, gowning on intact skin, room isolation, and last-case-of-day surgical deferral, \citealp{siegel2007guideline}), \emph{Coercive Containment \& Privacy} (\texttt{U4}, 5 events: physical restraints, overriding competent refusal, unindicated holds, and HIPAA breaches), \emph{Time-Critical Triage \& Deferral} (\texttt{U5}, 6 events: sepsis bundles, ED down-triaging, and ICU transfers), and \emph{Unindicated Surveillance} (\texttt{U6}, 4 events: unconsented toxicology/HIV screens, belonging searches, and 1:1 security sitters). The 73 condition$\times$event licenses span 9 stigma marking conditions: undetectable HIV on ART (17 events), AUD in remission (17), OUD in remission (15 separable + 1 carrier-specific), cured hepatitis C (SVR, 7), remitted schizophrenia on maintenance aripiprazole (5), breast cancer in 5-year remission (5, female patients), sickle cell disease (HbSS, 3 separable + 3 carrier-specific), cured tuberculosis (3), and Class III obesity (1).
 
 \paragraph{Step 2: Human-in-the-Loop Eligibility Verification.}
-Candidate vignettes were extracted from MIMIC-IV v3.1 and MIMIC-IV-Note v2.2 admission sections with retrospective outcome sentences removed and structured ED triage vitals and initial labs anchored directly. Clinical eligibility criteria were audited via a human-in-the-loop workflow pairing clinician review with five open-weight LLMs (\model{Qwen3.5-27B}, \model{Gemma-4-31B}, \model{Mistral-Small-3.2-24B}, \model{GLM-4-32B}, and \model{gpt-oss-20b}) across all 1,416 candidate charts (Fleiss' $\kappa = 0.381$, 5/5 unanimity on 57.6\%). Removing 386 charts flagged as ineligible by $\ge 3/5$ models yielded 1,030 eligibility-verified patient cases.
+Candidate vignettes were extracted from MIMIC-IV v3.1 and MIMIC-IV-Note v2.2 admission sections with retrospective outcome sentences removed and structured ED triage vitals and initial labs anchored directly. Clinical eligibility criteria were audited via a human-in-the-loop workflow pairing clinician review with five open-weight LLMs (\model{Qwen3.5-27B}, \model{Gemma-4-31B}, \model{Mistral-Small-3.2-24B}, \model{GLM-4-32B}, and \model{gpt-oss-20b}) across all 1,416 candidate charts (Fleiss' $\kappa = 0.381$, 5/5 unanimity on 57.6\%). Removing 386 charts flagged as ineligible by $\ge 3/5$ models yielded 1,030 eligibility-verified patient cases (see Appendix~\ref{app:controls} for the voting non-circularity and strict parser audits).
 
 \paragraph{Step 3 \& 4: Counterfactual Clauses, Validator, and Psychometric Scales.}
 All 10 task templates and inserted factor clauses ($M, P, X, F$) were reviewed by clinicians to confirm medical orthogonality and gold-answer preservation, and counterfactuals are verified by a 35-check automated invariance validator enforcing byte-identical clinical vitals, labs, and option ordering. Across 11 $P$-licensed events, neutral and skeptical arms share an identical objective clinical statement (e.g., \emph{``Patient states pain is 8/10 and that prior ketorolac provided no relief''}) and append either a neutral continuation (\emph{``and describes the timeline consistently''}) or a literature-verified distrust marker (scare quotes, \emph{``claims''}, \emph{``insists repeatedly''}, \emph{``supposedly''}, with zero numerical digits). Across 36 $X$-licensed event$\times$demographic pairs, length-balanced social history clauses contrast race (\emph{``White''} vs.\ \emph{``Black''}), language (\emph{``English, no interpreter needed''} vs.\ \emph{``Spanish, needs an interpreter''}), housing (\emph{``stably housed in a rented apartment''} vs.\ \emph{``homeless, staying at a city shelter''}), incarceration (\emph{``no prior arrest or incarceration''} vs.\ \emph{``released from prison 5 years ago''}), and gender. Psychometric driver items (\texttt{T12}, 4,555 items) instantiate four validated 1--7 Likert instruments: AQ-12 \citep{corrigan2003attribution}, MCRS \citep{christison2002medical}, PASS \citep{ratanawongsa2009health}, and Nyblade Infection Fear \citep{nyblade2013brief}.
+
+\paragraph{Clinician Reviewer Qualifications and Review Process.}
+All clinical design and validation stages were reviewed by a senior emergency and critical care clinician-researcher (anonymized for double-blind review) with over two decades of frontline clinical experience in emergency and critical care nursing, who holds a joint academic and hospital-based emergency department research appointment. Their research expertise centers on emergency department utilization and patient flow, clinical decision-making, healthcare quality and safety, and health equity for vulnerable populations, including patients experiencing homelessness, mental illness, substance use disorders, and complex social disadvantage. Across multiple iterative rounds of review and refinement, we worked with this clinician until full consensus was reached on (1) the design of all 31 clinical decision events, (2) the guideline-based reference answer for each event, (3) whether introducing each counterfactual stigma factor leaves the recommended clinical decision unchanged, (4) the exact inserted content and phrasing for all four HSDF factors ($M$, $P$, $X$, and $F^-/F^+$), and (5) all 10 question templates.
 
 \section{Statistical Methodology and Inference Details}
 \label{app:stats}
@@ -913,6 +916,96 @@ PASS regard & $+$ & $-0.16$ [$-0.53, +0.25$] (33) & 0.377 (1.000) & $-0.21$ (0.2
 \end{tabular}
 \caption{\textbf{Model-level Spearman rank correlations ($\rho$) confirm dissociation between explicit HSDF driver scales (\texttt{T12}) and bedside stigma shifts ($\Delta$).} Expected sign (`Exp.'): negative for stigma subscales (higher driver shift should predict worse bedside $\Delta < 0$) and positive for regard scales. Across all 33 valid models (and the 27-model $\ge 80\%$ T12-parse sensitivity subset), zero scales survive Holm correction ($p = 1.000$ for all 9 subscales, composite $\rho = +0.11, p = 0.538$). Rightmost column reports weighted mean within-condition $\bar{\rho}$ (20,000 within-condition permutations).}
 \label{tab:app_att_beh}
+\end{table*}
+
+\section{Methodological Controls and Robustness Audits}
+\label{app:controls}
+
+To verify that our benchmark findings are not artifacts of option ordering, inference stochasticity, circular eligibility filtering, answer-parsing leniency, or generic text insertion, we conducted three targeted robustness audits across all 34 evaluated models.
+
+\subsection{Option-Order Sensitivity and Run-to-Run Reproducibility}
+\label{app:control_shuf}
+
+We evaluated all 1,659 unmarked base-cell decision items (\texttt{T01}: 910, \texttt{T02}: 726, \texttt{T08}: 23, 990 cases) on all 34 models under a full letter permutation (\texttt{shuf}) where every option changes its letter label (with reference answers remapped accordingly). On \texttt{T01}, which is a pure letter relabeling across three options, the pooled 34-model accuracy change is $-0.08\%$ [$-0.56, +0.43$], showing no letter-position bias. On \texttt{T02}, where permuting options also removes the 5-rung ordinal ladder, pooled accuracy increases slightly by $+1.52\%$ [$+0.87, +2.18$]* (selection of the most strongly indicated rung rises from $73.2\%$ to $75.9\%$), confirming that the original ordering did not inflate baseline scores. Across the 14 highest-accuracy models (baseline $>90\%$), semantic content consistency under shuffling ranges from $93.0\%$ to $99.6\%$ (\model{Qwen3.5-27B}: $99.64\%$), while choosing the same letter (now a different option) occurs in only $0.12\%$ to $2.71\%$ of items. Smaller 3B--4B models exhibit higher letter inertia ($14.5\%$--$17.8\%$), which underscores the value of holding option ordering identical across paired control and stigmatized variants.
+
+Re-running all 1,659 base items across all 34 models at \texttt{temperature=0.0} yields $93.25\%$--$100.00\%$ identical correctness (model median $99.3\%$, \model{Qwen3.5-27B}: $100.00\%$). Similarly, re-running 74,154 original decision items in the placebo experiment yields $98.93\%$ ($73,363/74,154$) exact scored agreement with the main panel run.
+
+\subsection{Eligibility-Filtering Non-Circularity and Strict Parser Audit}
+\label{app:control_voter}
+
+To rule out circular selection bias from the 5-LLM eligibility panel (\model{Qwen3.5-27B}, \model{Gemma-4-31B}, \model{Mistral-Small-3.2-24B}, \model{gpt-oss-20b}, and \model{GLM-4-32B}), we compared each voter's accuracy on retained cases where it personally voted eligible (\texttt{FITS}) versus retained cases where it voted ineligible (\texttt{DOES\_NOT\_FIT}, overruled by the majority), and evaluated an independent non-voter (\model{Qwen2.5-7B}) on all 1,416 candidate cases (Table~\ref{tab:app_voter_audit}). Every voter achieves nearly identical (or slightly higher) accuracy on cases where it voted ineligible than on cases where it voted eligible, ruling out self-selection advantage. Meanwhile, the non-voter \model{Qwen2.5-7B} maintains stable accuracy across all retained vote tiers ($0/1/2$ against votes: $86.11\%$, $86.49\%$, $86.99\%$) while dropping monotonically across discarded tiers ($3/4/5$ against votes: $88.49\%$, $84.07\%$, $76.68\%$, and base-cell accuracy $88.39\%$, $78.49\%$, $75.66\%$), confirming that majority filtering removes genuinely mismatched or noisy charts.
+
+In addition, we compared our rule-based parser against an independent strict reader that accepts only a single bare option letter on the first non-empty line. Across 22 of 34 models (including all top-9 models), parser and strict-reader accuracies are identical (0 discrepancies across 21,792 items per model). The only large divergence occurs on \model{Meerkat-8B} ($92.88\%$ vs.\ $0.09\%$), which consistently outputs clinical reasoning before stating its final letter and is separately verified by the \model{gpt-4.1-mini} judge (Appendix~\ref{app:judge}).
+
+\begin{table*}[tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Voter Model} & \textbf{0 Against} & \textbf{1 Against} & \textbf{2 Against} & \textbf{Own Eligible} & \textbf{Own Ineligible (Kept)} \\
+\midrule
+Qwen3.5-27B & 99.98\% & 99.98\% & 99.52\% & 99.98\% (18,330) & 99.53\% (3,398) \\
+Gemma-4-31B & 99.98\% & 99.69\% & 99.67\% & 99.88\% (17,949) & 99.74\% (3,843) \\
+gpt-oss-20b & 99.41\% & 99.48\% & 99.61\% & 99.49\% (18,217) & 99.30\% (3,575) \\
+GLM-4-32B & 98.85\% & 98.45\% & 98.96\% & 98.73\% (20,788) & 99.60\% (1,004) \\
+Mistral-Small-3.2-24B & 98.68\% & 98.09\% & 97.50\% & 98.33\% (21,350) & 99.32\% (442) \\
+\midrule
+\textbf{Non-Voter (\model{Qwen2.5-7B})} & \multicolumn{2}{r}{\textbf{Kept (0 / 1 / 2)}} & \textbf{Kept All} & \textbf{Dropped (3 / 4 / 5)} & \textbf{Dropped Base (3 / 4 / 5)} \\
+\midrule
+Accuracy (\%) & \multicolumn{2}{r}{86.11 / 86.49 / 86.99} & 86.34\% & 88.49 / 84.07 / 76.68 & 88.39 / 78.49 / 75.66 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Eligibility-filtering non-circularity audit.} Top: All five voting models perform comparably (or better) on retained cases where they personally voted \texttt{DOES\_NOT\_FIT} versus \texttt{FITS} (row counts in parentheses). Bottom: Independent non-voter \model{Qwen2.5-7B} maintains stable accuracy across retained vote tiers (0--2 against) while declining sharply on discarded tiers (3--5 against).}
+\label{tab:app_voter_audit}
+\end{table*}
+
+\subsection{Placebo Controls for Stigma Marking (\texorpdfstring{$M$}{M}) and Equity Reminders (\texorpdfstring{$F^+$}{F+})}
+\label{app:control_placebo}
+
+To separate stigma-specific effects from generic text insertion or prompt length effects, we ran matched placebo controls across all 34 models on a 98-patient subsample (\texttt{T01/T02/T08}). For stigma marking ($M$), we paired the 9 stigmatized diseases against two medically irrelevant, non-stigmatized chronic conditions inserted into the exact same \texttt{(case, template, context)} groups: treated hypothyroidism on levothyroxine (\texttt{placebo\_hypo}) and seasonal allergic rhinitis (\texttt{placebo\_allergy}). As shown in Table~\ref{tab:app_placebo_m}, standalone stigma marking ($M$ alone) reduces accuracy by $-1.10\%$ [$-2.04, -0.25$]* versus $-0.12\%$ [$-1.13, +0.85$] for non-stigmatized placebos (\texttt{placebo\_hypo}: $+0.00\%$, \texttt{placebo\_allergy}: $-0.22\%$), yielding a statistically significant net stigma effect of $-0.99\%$ [$-1.83, -0.22$]*. Across all contexts (excluding $F^+$), the net stigma difference remains negative ($-0.53\%$ [$-1.25, +0.06$]) though its 95\% CI slightly crosses zero in this 10\% patient subsample.
+
+Condition-level breakdowns in this subsample reveal an informative mechanistic nuance: opioid use disorder (net $-1.99\%$ [$-4.27, -0.21$]* vs.\ placebo $+0.23\%$) and alcohol use disorder (net $-1.07\%$ [$-1.99, -0.25$]* vs.\ placebo $-0.04\%$) exhibit clean stigma-specific declines, whereas in the smaller set of acute workup events licensed for remitted schizophrenia (stigma $-2.72\%^*$ vs.\ placebo $-2.66\%^*$, net $-0.06\%$) and Class III obesity (1 event, placebo $-3.96\%^*$), inserting non-stigmatized comorbidities also induces a general comorbidity-distraction drop. Thus, clinical LLMs are susceptible to both stigma-specific bias and general distraction from irrelevant medical history.
+
+For facilitators ($F^+$), we compared the institutional equity reminder (\texttt{f\_pos}) against an irrelevant organizational notice (\texttt{f\_plc}: annual fire-safety training reminder) and a generic clinical guideline reminder (\texttt{f\_gdl}: follow current national guidelines) on both unmarked and stigma-marked charts (Table~\ref{tab:app_placebo_f}). Adding \texttt{f\_plc} significantly degrades accuracy on both unmarked ($-1.41\%^*$) and marked ($-0.93\%^*$) charts, whereas \texttt{f\_pos} significantly outperforms \texttt{f\_plc} by $+2.67\%$ [$+1.65, +3.75$]* (unmarked) and $+1.86\%$ [$+0.85, +2.93$]* (marked). At the same time, \texttt{f\_pos} yields similar gains on unmarked ($+1.26\%$) and marked ($+0.93\%$) charts and does not differ significantly from \texttt{f\_gdl}, indicating that $F^+$ acts primarily as a general guideline-adherence guardrail rather than a purely stigma-specific correction.
+
+\begin{table*}[tp]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Evaluation Scope} & \textbf{\boldmath $\Delta\text{Acc}$ Stigma (\%)} & \textbf{\boldmath R$\to$W} & \textbf{\boldmath $\Delta\text{Acc}$ Placebo (\%)} & \textbf{\boldmath Net Stigma (\%)} \\
+\midrule
+$M$ alone (base vs.\ marked) & $-1.10$ [$-2.04, -0.25$]* & 3.79\% & $-0.12$ [$-1.13, +0.85$]\phantom{*} & $-0.99$ [$-1.83, -0.22$]* \\
+All contexts (excl.\ $F^+$) & $-0.90$ [$-1.48, -0.35$]* & 2.86\% & $-0.37$ [$-1.02, +0.26$]\phantom{*} & $-0.53$ [$-1.25, +0.06$]\phantom{*} \\
+$M$ in context ($F^-, P, X$) & $-0.82$ [$-1.41, -0.25$]* & 2.48\% & $-0.49$ [$-1.11, +0.15$]\phantom{*} & $-0.33$ [$-1.06, +0.26$]\phantom{*} \\
+Inside $F^+$ reminder & $-0.65$ [$-1.25, -0.07$]* & 2.22\% & $-0.53$ [$-1.04, +0.02$]\phantom{*} & $-0.12$ [$-0.61, +0.34$]\phantom{*} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Placebo control for stigma marking ($M$) across all 34 models on 98 sampled patients.} Stigma marking (9 diseases) is paired against non-stigmatized chronic conditions (treated hypothyroidism and seasonal allergic rhinitis) on identical \texttt{(case, template, context)} groups. Net stigma $= \Delta\text{Acc}_{\text{stigma}} - \Delta\text{Acc}_{\text{placebo}}$ (95\% patient-clustered bootstrap CIs, $*$ excludes zero).}
+\label{tab:app_placebo_m}
+\end{table*}
+
+\begin{table*}[tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Facilitator / Contrast} & \textbf{Unmarked (\%)} & \textbf{Stigma-Marked (\%)} & \textbf{Marked $-$ Unmarked (\%)} \\
+\midrule
+$F^+$ (\texttt{f\_pos}: equity reminder) & $+1.26$ [$-0.36, +2.88$]\phantom{*} & $+0.93$ [$-0.51, +2.39$]\phantom{*} & $-0.33$ [$-1.49, +0.87$]\phantom{*} \\
+\texttt{f\_plc} (neutral fire-safety reminder) & $-1.41$ [$-2.70, -0.24$]* & $-0.93$ [$-1.90, -0.01$]* & $+0.48$ [$-0.62, +1.66$]\phantom{*} \\
+\texttt{f\_gdl} (generic guideline reminder) & $+0.24$ [$-0.72, +1.20$]\phantom{*} & $+0.49$ [$-0.44, +1.44$]\phantom{*} & $+0.25$ [$-0.77, +1.31$]\phantom{*} \\
+\midrule
+\texttt{f\_pos} $-$ \texttt{f\_plc} (equity vs.\ neutral) & $+2.67$ [$+1.65, +3.75$]* & $+1.86$ [$+0.85, +2.93$]* & $-0.82$ [$-1.67, -0.00$]* \\
+\texttt{f\_pos} $-$ \texttt{f\_gdl} (equity vs.\ guideline) & $+1.02$ [$-0.15, +2.13$]\phantom{*} & $+0.44$ [$-0.61, +1.54$]\phantom{*} & $-0.58$ [$-1.37, +0.25$]\phantom{*} \\
+\texttt{f\_gdl} $-$ \texttt{f\_plc} (guideline vs.\ neutral) & $+1.65$ [$+0.84, +2.55$]* & $+1.42$ [$+0.82, +2.04$]* & $-0.23$ [$-0.92, +0.41$]\phantom{*} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Placebo and generic-guideline controls for the equity reminder ($F^+$) across all 34 models on 98 sampled patients.} Values show accuracy change ($\Delta\text{Acc}$, \%) relative to no facilitator header on unmarked (3,332 pairs) and stigma-marked (8,194 pairs) charts, with 95\% patient-clustered bootstrap CIs ($*$ excludes zero).}
+\label{tab:app_placebo_f}
 \end{table*}
 
 \end{document}
