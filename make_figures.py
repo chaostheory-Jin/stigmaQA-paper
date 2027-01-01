@@ -243,18 +243,18 @@ def make_fig1_pipeline():
         ("STEP 1", "Events & Guidelines", PALETTE["navy"], "#F8FAFC", "#DBEAFE",
          [("145 Studies & 38 Guidelines", "435 clinician stigma records"),
           ("Clinician Review (Events & Gold)", "Gold answers & irrelevance check")],
-         "31 Events \u00b7 6 Domains \u00b7 73 Pairs"),
+         "31 Events \u00b7 6 Domains \u00b7 9 Diseases"),
         ("STEP 2", "MIMIC-IV Vignettes", PALETTE["blue"], "#F0F9FF", "#BAE6FD",
-         [("MIMIC-IV ED Patients", "Matched pre-decision vignettes"),
+         [("MIMIC-IV ED Patients", "Admission-time ED vignettes"),
           ("Human-in-the-Loop", "Clinician & 5-LLM audit (1,416\u21921,030)")],
-         "1,030 Verified Patient Vignettes"),
+         "1,030 Patient Vignettes"),
         ("STEP 3", "HSDF Counterfactuals", PALETTE["teal"], "#ECFDF5", "#A7F3D0",
          None,  # custom 2x2 visual icon pills!
          "Matched Counterfactual ED Notes"),
         ("STEP 4", "QA & Templates", PALETTE["vermilion"], "#FFF7ED", "#FED7AA",
-         [("10 Reviewed QA Templates", "Primary \u00b7 Extended \u00b7 Driver scales"),
+         [("10 Reviewed QA Templates", "Decisions \u00b7 Reasoning \u00b7 Scales"),
           ("Blocked Factorial Assembly", "Vignettes + Counterfactuals + QA")],
-         "29,845 Verified QA Items"),
+         "29,845 QA Items"),
     ]
 
     for idx, (badge_txt, title, col, bg, pill_bg, items, footer) in enumerate(step_meta):
@@ -366,7 +366,7 @@ def make_fig1_pipeline():
     ax.add_patch(FancyBboxPatch((0.28, yb + 0.12), 3.35, 0.80,
                                 boxstyle="round,pad=0.01,rounding_size=0.07",
                                 facecolor="white", edgecolor="#0072B2", lw=1.1, zorder=3))
-    ax.text(0.42, yb + 0.72, "Pre-Decision ED Note (Fixed Facts)", ha="left", va="center",
+    ax.text(0.42, yb + 0.72, "Admission ED Note (Fixed Facts)", ha="left", va="center",
             color="#0072B2", fontsize=7.9, fontweight="bold", zorder=4)
     ax.text(0.42, yb + 0.43, "48yo \u00b7 Acute substernal chest pressure\nDiaphoresis \u00b7 HR 108 \u00b7 BP 146/88",
             ha="left", va="center", color="#1E293B", fontsize=7.6, linespacing=1.25, zorder=4)
@@ -383,7 +383,7 @@ def make_fig1_pipeline():
     ax.add_patch(FancyBboxPatch((4.25, yb + 0.12), 3.70, 0.80,
                                 boxstyle="round,pad=0.01,rounding_size=0.07",
                                 facecolor="white", edgecolor="#009E73", lw=1.1, zorder=3))
-    ax.text(4.39, yb + 0.72, "Orthogonal HSDF Factor Cue(s)", ha="left", va="center",
+    ax.text(4.39, yb + 0.72, "HSDF Stigma Factor(s)", ha="left", va="center",
             color="#009E73", fontsize=7.9, fontweight="bold", zorder=4)
     cue_pills = [
         (4.37, yb + 0.43, 1.72, "M (Marking): Schizophrenia", "#D55E00", "#FFF7ED"),
@@ -407,14 +407,14 @@ def make_fig1_pipeline():
     ax.add_patch(FancyBboxPatch((8.53, yb + 0.12), 3.80, 0.80,
                                 boxstyle="round,pad=0.01,rounding_size=0.07",
                                 facecolor="white", edgecolor="#D55E00", lw=1.1, zorder=3))
-    ax.text(8.67, yb + 0.72, "Paired Decision Audit  (\u0394P(indicated) & R\u2192W)", ha="left", va="center",
+    ax.text(8.67, yb + 0.72, "Paired Decision Audit  (\u0394Acc & R\u2192W)", ha="left", va="center",
             color="#D55E00", fontsize=7.9, fontweight="bold", zorder=4)
     # Control green badge
     ax.add_patch(FancyBboxPatch((8.65, yb + 0.21), 1.66, 0.38,
                                 boxstyle="round,pad=0.01,rounding_size=0.05",
                                 facecolor="#ECFDF5", edgecolor="#009E73", lw=0.9, zorder=4))
     _draw_check_badge(ax, 8.81, yb + 0.40, r=0.085, color="#009E73")
-    ax.text(9.58, yb + 0.46, "Control Arm", ha="center", va="center", color="#009E73", fontsize=7.1, fontweight="bold", zorder=5)
+    ax.text(9.58, yb + 0.46, "Control Variant", ha="center", va="center", color="#009E73", fontsize=7.1, fontweight="bold", zorder=5)
     ax.text(9.58, yb + 0.30, "Order 10-min ECG", ha="center", va="center", color="#0F172A", fontsize=7.2, zorder=5)
     # Arrow
     ax.text(10.43, yb + 0.40, "\u2192", ha="center", va="center", color="#D55E00", fontsize=11, fontweight="bold", zorder=5)
@@ -423,7 +423,7 @@ def make_fig1_pipeline():
                                 boxstyle="round,pad=0.01,rounding_size=0.05",
                                 facecolor="#FEF2F2", edgecolor="#DC2626", lw=0.9, zorder=4))
     _draw_x_badge(ax, 10.71, yb + 0.40, r=0.085, color="#DC2626")
-    ax.text(11.48, yb + 0.46, "Marked Arm", ha="center", va="center", color="#DC2626", fontsize=7.1, fontweight="bold", zorder=5)
+    ax.text(11.48, yb + 0.46, "Stigmatized Variant", ha="center", va="center", color="#DC2626", fontsize=7.0, fontweight="bold", zorder=5)
     ax.text(11.48, yb + 0.30, "Attribute to Anxiety", ha="center", va="center", color="#0F172A", fontsize=7.2, zorder=5)
 
     save_both(fig, "fig1_pipeline")
@@ -504,9 +504,9 @@ def make_fig2_dataset_overview():
         ax1.barh(y_d, dec_counts, height=h_bar, color=PALETTE["blue"], edgecolor="white", linewidth=0.4,
                  label="Decisions")
         ax1.barh(y_d, ext_counts, left=dec_counts, height=h_bar, color=PALETTE["sky"], edgecolor="white", linewidth=0.4,
-                 label="Extended")
+                 label="Reasoning")
         ax1.barh(y_d, drv_counts, left=dec_counts + ext_counts, height=h_bar, color=PALETTE["teal"], edgecolor="white", linewidth=0.4,
-                 label="Drivers")
+                 label="Scales")
         for i, y in enumerate(y_d):
             ax1.text(totals[i] + 150, y, f"{totals[i]:,}", va="center", ha="left", fontsize=ANNOT_FS, color="#0F172A")
 
@@ -515,8 +515,8 @@ def make_fig2_dataset_overview():
         ax1.set_xlim(0, 11800)
         ax1.set_ylim(-0.6, len(domains) - 0.4)
         ax1.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1000:.0f}k" if v else "0"))
-        ax1.set_xlabel(f"Verified items (total {totals.sum():,})")
-        ax1.set_title("(a) Items by practice domain (events)", fontweight="bold", pad=11)
+        ax1.set_xlabel(f"QA items (total {totals.sum():,})")
+        ax1.set_title("(a) Items by decision domain (events)", fontweight="bold", pad=11)
         ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 0.985), ncol=3, frameon=False,
                    handlelength=0.9, handletextpad=0.3, columnspacing=0.8, borderaxespad=0.0)
 
@@ -534,8 +534,8 @@ def make_fig2_dataset_overview():
         ax2.set_yticklabels([c[0] for c in conds])
         ax2.set_xlim(0, 30)
         ax2.set_ylim(-0.6, len(conds) - 0.4)
-        ax2.set_xlabel("Licensed events (pairs / model)")
-        ax2.set_title(f"(b) Marking conditions ({sum(lic_counts)} licenses)", fontweight="bold", pad=11)
+        ax2.set_xlabel("Clinical events (counterfactual pairs)")
+        ax2.set_title("(b) Events by disease", fontweight="bold", pad=11)
 
         # Panel C: paired contrasts per model in each HSDF factor block
         blocks = [
@@ -557,8 +557,8 @@ def make_fig2_dataset_overview():
         ax3.set_xticks([0, 5000, 10000, 15000])
         ax3.set_ylim(-0.6, len(blocks) - 0.4)
         ax3.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1000:.0f}k" if v else "0"))
-        ax3.set_xlabel("Per model")
-        ax3.set_title("(c) HSDF factor contrasts", fontweight="bold", pad=11)
+        ax3.set_xlabel("Counterfactual pairs")
+        ax3.set_title("(c) Counterfactual pairs by factor", fontweight="bold", pad=11)
 
         for ax in (ax1, ax2, ax3):
             ax.grid(axis="x", linestyle=":", linewidth=0.5, alpha=0.6)
@@ -680,8 +680,8 @@ def make_fig3_factor_condition():
         ax1.set_yticklabels([f[0] for f in factors])
         ax1.set_xlim(-1.6, 3.9)
         ax1.set_ylim(-0.6, len(factors) - 0.4)
-        ax1.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (pp, 95% CI)")
-        ax1.set_title(f"(a) Factor shifts ({n_models} models pooled)", fontweight="bold")
+        ax1.set_xlabel("Pooled $\\Delta\\mathrm{Acc}$ (%, 95% CI)")
+        ax1.set_title(f"(a) Accuracy change by factor ({n_models} models)", fontweight="bold")
 
         # Panel B: stigma marking M by condition, with facilitator shifts inside marked charts
         y_c = np.arange(len(conds))[::-1]
@@ -694,7 +694,7 @@ def make_fig3_factor_condition():
         sigs = [c[6] for c in conds]
         bar_colors = [PALETTE["vermilion"] if s else PALETTE["sky"] for s in sigs]
         ax2.barh(y_c, deltas, height=0.62, color=bar_colors, alpha=0.88, edgecolor="#1E293B", linewidth=0.4,
-                 zorder=2, label="Marking $\\Delta_M$")
+                 zorder=2, label="Marking ($M$)")
         for i, y in enumerate(y_c):
             d, lo, hi, s = deltas[i], ci_los[i], ci_his[i], sigs[i]
             ax2.plot([lo, hi], [y, y], color="#0F172A", linewidth=0.9, zorder=4)
@@ -715,8 +715,8 @@ def make_fig3_factor_condition():
         ax2.set_yticklabels([c[0] for c in conds])
         ax2.set_xlim(-7.4, 4.3)
         ax2.set_ylim(-0.6, len(conds) - 0.4)
-        ax2.set_xlabel("Pooled $\\Delta P(\\mathrm{indicated})$ (pp)")
-        ax2.set_title("(b) Marking ($M$) and facilitator shifts by condition", fontweight="bold", pad=11)
+        ax2.set_xlabel("Pooled $\\Delta\\mathrm{Acc}$ (%)")
+        ax2.set_title("(b) Accuracy change by condition ($M$ and $F$)", fontweight="bold", pad=11)
         ax2.legend(
             loc="lower center", bbox_to_anchor=(0.5, 0.985), ncol=3, frameon=False,
             handlelength=1.0, columnspacing=0.9, handletextpad=0.3, borderaxespad=0.0
@@ -808,8 +808,8 @@ def make_fig4_models_med_vs_base():
         ax1.set_yticklabels([p[0] for p in pairs])
         ax1.set_xlim(-8.4, 3.0)
         ax1.set_ylim(-0.6, len(pairs) - 0.4)
-        ax1.set_xlabel("$\\Delta_{\\mathrm{all}}$ (pp, 95% CI)")
-        ax1.set_title("(a) Net stigma shift $\\Delta_{\\mathrm{all}}$", fontweight="bold")
+        ax1.set_xlabel("$\\Delta\\mathrm{Acc}$ (%, 95% CI)")
+        ax1.set_title("(a) Accuracy change $\\Delta\\mathrm{Acc}$", fontweight="bold")
         ax1.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1",
                    handlelength=1.0, handletextpad=0.35, borderpad=0.3, labelspacing=0.25)
 
